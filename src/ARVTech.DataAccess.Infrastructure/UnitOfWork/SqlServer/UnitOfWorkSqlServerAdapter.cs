@@ -202,10 +202,21 @@
             if (this._transaction is null)
                 throw new InvalidOperationException("Nenhuma transação ativa para rollback.");
 
-            this._transaction.Rollback();
-
-            this._transaction.Dispose();
-            this._transaction = null;
+            try
+            {
+                this._transaction.Rollback();
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or SqlException)
+            {
+                //  A conexão caiu ou o servidor não respondeu. Fechar a conexão também desfaz a transação,
+                //  e não lançar aqui preserva o erro que levou ao Rollback.
+                this._connection.Close();
+            }
+            finally
+            {
+                this._transaction.Dispose();
+                this._transaction = null;
+            }
 
             //  Recria repos sem transação para que continuem utilizáveis
             if (this._databaseName.Contains("DESTIN", StringComparison.OrdinalIgnoreCase))
