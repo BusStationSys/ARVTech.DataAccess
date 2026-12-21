@@ -1,16 +1,17 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Threading.Tasks;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.Actions;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using Dapper;
     using Microsoft.Data.SqlClient;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using System.Transactions;
 
     public class MatriculaRepository : BaseRepository, IMatriculaRepository
     {
@@ -288,7 +289,8 @@
                         return mapMatricula;
                     },
                     parameters,
-                    splitOn: "GUID,GUID,GUID");
+                    splitOn: "GUID,GUID,GUID",
+                    transaction: this._transaction);
 
                 return matriculasEntities;
             }

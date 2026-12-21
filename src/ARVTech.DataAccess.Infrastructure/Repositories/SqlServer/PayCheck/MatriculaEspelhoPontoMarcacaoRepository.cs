@@ -37,7 +37,8 @@
             this._matriculaEspelhoPontoMarcacaoCommand = new MatriculaEspelhoPontoMarcacaoCommand();
 
             this._matriculaEspelhoPontoMarcacaoQuery = new MatriculaEspelhoPontoMarcacaoQuery(
-                connection);
+                connection,
+                transaction);
         }
 
         /// <summary>

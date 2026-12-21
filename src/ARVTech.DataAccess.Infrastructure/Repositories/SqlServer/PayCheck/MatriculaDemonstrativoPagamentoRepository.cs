@@ -139,109 +139,11 @@
         /// <returns>If success, the object with the persistent database record. Otherwise, an exception detailing the problem.</returns>
         public MatriculaDemonstrativoPagamentoEntity Get(Guid guid)
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                var matriculasDemonstrativosPagamentoResult = new Dictionary<Guid, MatriculaDemonstrativoPagamentoEntity>();
-
-                this._connection.Query<MatriculaDemonstrativoPagamentoEntity>(
-                    sql: "UspObterMatriculaDemonstrativoPagamentoPorId",
-                    new[]
-                    {
-                        typeof(MatriculaDemonstrativoPagamentoEntity),
-                        typeof(MatriculaEntity),
-                        typeof(PessoaFisicaEntity),
-                        typeof(PessoaJuridicaEntity),
-                        typeof(MatriculaDemonstrativoPagamentoEventoEntity),
-                        typeof(EventoEntity),
-                        typeof(MatriculaDemonstrativoPagamentoTotalizadorEntity),
-                        typeof(TotalizadorEntity),
-                    },
-                    obj =>
-                    {
-                        var matriculaDemonstrativoPagamentoEntity = (MatriculaDemonstrativoPagamentoEntity)obj[0];
-                        var matriculaEntity = (MatriculaEntity)obj[1];
-                        var pessoaFisicaEntity = (PessoaFisicaEntity)obj[2];
-                        var pessoaJuridicaEntity = (PessoaJuridicaEntity)obj[3];
-                        var matriculaDemonstrativoPagamentoEventoEntity = (MatriculaDemonstrativoPagamentoEventoEntity)obj[4];
-                        var eventoEntity = (EventoEntity)obj[5];
-                        var matriculaDemonstrativoPagamentoTotalizadorEntity = (MatriculaDemonstrativoPagamentoTotalizadorEntity)obj[6];
-                        var totalizadorEntity = (TotalizadorEntity)obj[7];
-
-                        // Fallback para Valor do Evento.
-                        if (matriculaDemonstrativoPagamentoEventoEntity != null)
-                        {
-                            // Since Valor is decimal and ValorEvento is nullable decimal, use null-coalescing operator.
-                            if (matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.HasValue &&
-                                matriculaDemonstrativoPagamentoEventoEntity.Valor == 0)
-                                matriculaDemonstrativoPagamentoEventoEntity.Valor = matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.Value;
-
-                            matriculaDemonstrativoPagamentoEventoEntity.ValorEvento = null; //  limpa o temporário.
-                        }
-
-                        // Fallback para Valor do Totalizador.
-                        if (matriculaDemonstrativoPagamentoTotalizadorEntity != null)
-                        {
-                            // Since Valor is decimal and ValorTotalizador is nullable decimal, use null-coalescing operator.
-                            if (matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.HasValue &&
-                                matriculaDemonstrativoPagamentoTotalizadorEntity.Valor == 0)
-                                matriculaDemonstrativoPagamentoTotalizadorEntity.Valor = matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.Value;
-
-                            matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador = null;   //  limpa o temporário.
-                        }
-
-                        if (!matriculasDemonstrativosPagamentoResult.ContainsKey(matriculaDemonstrativoPagamentoEntity.Guid))
-                        {
-                            matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoEventos = new List<MatriculaDemonstrativoPagamentoEventoEntity>();
-                            matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoTotalizadores = new List<MatriculaDemonstrativoPagamentoTotalizadorEntity>();
-
-                            matriculaEntity.Colaborador = pessoaFisicaEntity;
-                            matriculaEntity.Empregador = pessoaJuridicaEntity;
-
-                            matriculaDemonstrativoPagamentoEntity.Matricula = matriculaEntity;
-
-                            matriculasDemonstrativosPagamentoResult.Add(
-                                matriculaDemonstrativoPagamentoEntity.Guid,
-                                matriculaDemonstrativoPagamentoEntity);
-                        }
-
-                        MatriculaDemonstrativoPagamentoEntity current = matriculasDemonstrativosPagamentoResult[matriculaDemonstrativoPagamentoEntity.Guid];
-
-                        if (matriculaDemonstrativoPagamentoEventoEntity != null &&
-                            !current.MatriculaDemonstrativoPagamentoEventos.Any(
-                                mdpe => mdpe.IdEvento == matriculaDemonstrativoPagamentoEventoEntity.IdEvento))
-                        {
-                            matriculaDemonstrativoPagamentoEventoEntity.Evento = eventoEntity;
-
-                            current.MatriculaDemonstrativoPagamentoEventos.Add(
-                                matriculaDemonstrativoPagamentoEventoEntity);
-                        }
-
-                        if (matriculaDemonstrativoPagamentoTotalizadorEntity != null &&
-                            !current.MatriculaDemonstrativoPagamentoTotalizadores.Any(
-                                mdpt => mdpt.IdTotalizador == matriculaDemonstrativoPagamentoTotalizadorEntity.IdTotalizador))
-                        {
-                            matriculaDemonstrativoPagamentoTotalizadorEntity.Totalizador = totalizadorEntity;
-
-                            current.MatriculaDemonstrativoPagamentoTotalizadores.Add(
-                                matriculaDemonstrativoPagamentoTotalizadorEntity);
-                        }
-
-                        return null;
-                    },
-                    param: new
-                    {
-                        Guid = guid,
-                    },
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,ID,GUID,ID",
-                    transaction: this._transaction);
-
-                return matriculasDemonstrativosPagamentoResult.Values.FirstOrDefault();
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadDemonstrativosPagamento("UspObterMatriculaDemonstrativoPagamentoPorId",
+                new
+                {
+                    Guid = guid,
+                }).FirstOrDefault();
         }
 
         /// <summary>
@@ -252,110 +154,12 @@
         /// <returns>If success, the object with the persistent database record. Otherwise, an exception detailing the problem.</returns>
         public IEnumerable<MatriculaDemonstrativoPagamentoEntity> Get(string competencia, string matricula)
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                var matriculasDemonstrativosPagamentoResult = new Dictionary<Guid, MatriculaDemonstrativoPagamentoEntity>();
-
-                this._connection.Query<MatriculaDemonstrativoPagamentoEntity>(
-                    sql: "UspObterMatriculaDemonstrativoPagamentoPorCompetenciaEMatricula",
-                    new[]
-                    {
-                        typeof(MatriculaDemonstrativoPagamentoEntity),
-                        typeof(MatriculaEntity),
-                        typeof(PessoaFisicaEntity),
-                        typeof(PessoaJuridicaEntity),
-                        typeof(MatriculaDemonstrativoPagamentoEventoEntity),
-                        typeof(EventoEntity),
-                        typeof(MatriculaDemonstrativoPagamentoTotalizadorEntity),
-                        typeof(TotalizadorEntity),
-                    },
-                    obj =>
-                    {
-                        var matriculaDemonstrativoPagamentoEntity = (MatriculaDemonstrativoPagamentoEntity)obj[0];
-                        var matriculaEntity = (MatriculaEntity)obj[1];
-                        var pessoaFisicaEntity = (PessoaFisicaEntity)obj[2];
-                        var pessoaJuridicaEntity = (PessoaJuridicaEntity)obj[3];
-                        var matriculaDemonstrativoPagamentoEventoEntity = (MatriculaDemonstrativoPagamentoEventoEntity)obj[4];
-                        var eventoEntity = (EventoEntity)obj[5];
-                        var matriculaDemonstrativoPagamentoTotalizadorEntity = (MatriculaDemonstrativoPagamentoTotalizadorEntity)obj[6];
-                        var totalizadorEntity = (TotalizadorEntity)obj[7];
-
-                        // Fallback para Valor do Evento.
-                        if (matriculaDemonstrativoPagamentoEventoEntity != null)
-                        {
-                            // Since Valor is decimal and ValorEvento is nullable decimal, use null-coalescing operator.
-                            if (matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.HasValue &&
-                                matriculaDemonstrativoPagamentoEventoEntity.Valor == 0)
-                                matriculaDemonstrativoPagamentoEventoEntity.Valor = matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.Value;
-
-                            matriculaDemonstrativoPagamentoEventoEntity.ValorEvento = null; //  limpa o temporário.
-                        }
-
-                        // Fallback para Valor do Totalizador.
-                        if (matriculaDemonstrativoPagamentoTotalizadorEntity != null)
-                        {
-                            // Since Valor is decimal and ValorTotalizador is nullable decimal, use null-coalescing operator.
-                            if (matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.HasValue &&
-                                matriculaDemonstrativoPagamentoTotalizadorEntity.Valor == 0)
-                                matriculaDemonstrativoPagamentoTotalizadorEntity.Valor = matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.Value;
-
-                            matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador = null;   //  limpa o temporário.
-                        }
-
-                        if (!matriculasDemonstrativosPagamentoResult.ContainsKey(matriculaDemonstrativoPagamentoEntity.Guid))
-                        {
-                            matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoEventos = new List<MatriculaDemonstrativoPagamentoEventoEntity>();
-                            matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoTotalizadores = new List<MatriculaDemonstrativoPagamentoTotalizadorEntity>();
-
-                            matriculaEntity.Colaborador = pessoaFisicaEntity;
-                            matriculaEntity.Empregador = pessoaJuridicaEntity;
-
-                            matriculaDemonstrativoPagamentoEntity.Matricula = matriculaEntity;
-
-                            matriculasDemonstrativosPagamentoResult.Add(
-                                matriculaDemonstrativoPagamentoEntity.Guid,
-                                matriculaDemonstrativoPagamentoEntity);
-                        }
-
-                        MatriculaDemonstrativoPagamentoEntity current = matriculasDemonstrativosPagamentoResult[matriculaDemonstrativoPagamentoEntity.Guid];
-
-                        if (matriculaDemonstrativoPagamentoEventoEntity != null &&
-                            !current.MatriculaDemonstrativoPagamentoEventos.Any(
-                                mdpe => mdpe.IdEvento == matriculaDemonstrativoPagamentoEventoEntity.IdEvento))
-                        {
-                            matriculaDemonstrativoPagamentoEventoEntity.Evento = eventoEntity;
-
-                            current.MatriculaDemonstrativoPagamentoEventos.Add(
-                                matriculaDemonstrativoPagamentoEventoEntity);
-                        }
-
-                        if (matriculaDemonstrativoPagamentoTotalizadorEntity != null &&
-                            !current.MatriculaDemonstrativoPagamentoTotalizadores.Any(
-                                mdpt => mdpt.IdTotalizador == matriculaDemonstrativoPagamentoTotalizadorEntity.IdTotalizador))
-                        {
-                            matriculaDemonstrativoPagamentoTotalizadorEntity.Totalizador = totalizadorEntity;
-
-                            current.MatriculaDemonstrativoPagamentoTotalizadores.Add(
-                                matriculaDemonstrativoPagamentoTotalizadorEntity);
-                        }
-
-                        return null;
-                    },
-                    param: new
-                    {
-                        Competencia = competencia,
-                        Matricula = matricula,
-                    },
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,ID,GUID,ID",
-                    transaction: this._transaction);
-
-                return matriculasDemonstrativosPagamentoResult.Values;
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadDemonstrativosPagamento("UspObterMatriculaDemonstrativoPagamentoPorCompetenciaEMatricula",
+                new
+                {
+                    Competencia = competencia,
+                    Matricula = matricula,
+                });
         }
 
         /// <summary>
@@ -364,106 +168,7 @@
         /// <returns>If success, the list with all "Matrículas Demonstrativos Pagamento" records. Otherwise, an exception detailing the problem.</returns>
         public IEnumerable<MatriculaDemonstrativoPagamentoEntity> GetAll()
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                var matriculasDemonstrativosPagamentoResult = new Dictionary<Guid, MatriculaDemonstrativoPagamentoEntity>();
-
-                this._connection.Query<MatriculaDemonstrativoPagamentoEntity>(
-                    sql: "UspObterMatriculasDemonstrativosPagamento",
-                    new[]
-                    {
-                        typeof(MatriculaDemonstrativoPagamentoEntity),
-                        typeof(MatriculaEntity),
-                        typeof(PessoaFisicaEntity),
-                        typeof(PessoaJuridicaEntity),
-                        typeof(MatriculaDemonstrativoPagamentoEventoEntity),
-                        typeof(EventoEntity),
-                        typeof(MatriculaDemonstrativoPagamentoTotalizadorEntity),
-                        typeof(TotalizadorEntity),
-                    },
-                    obj =>
-                    {
-                        var matriculaDemonstrativoPagamentoEntity = (MatriculaDemonstrativoPagamentoEntity)obj[0];
-                        var matriculaEntity = (MatriculaEntity)obj[1];
-                        var pessoaFisicaEntity = (PessoaFisicaEntity)obj[2];
-                        var pessoaJuridicaEntity = (PessoaJuridicaEntity)obj[3];
-                        var matriculaDemonstrativoPagamentoEventoEntity = (MatriculaDemonstrativoPagamentoEventoEntity)obj[4];
-                        var eventoEntity = (EventoEntity)obj[5];
-                        var matriculaDemonstrativoPagamentoTotalizadorEntity = (MatriculaDemonstrativoPagamentoTotalizadorEntity)obj[6];
-                        var totalizadorEntity = (TotalizadorEntity)obj[7];
-
-                        // Fallback para Valor do Evento.
-                        if (matriculaDemonstrativoPagamentoEventoEntity != null)
-                        {
-                            // Since Valor is decimal and ValorEvento is nullable decimal, use null-coalescing operator.
-                            if (matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.HasValue &&
-                                matriculaDemonstrativoPagamentoEventoEntity.Valor == 0)
-                                matriculaDemonstrativoPagamentoEventoEntity.Valor = matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.Value;
-
-                            matriculaDemonstrativoPagamentoEventoEntity.ValorEvento = null; //  limpa o temporário.
-                        }
-
-                        // Fallback para Valor do Totalizador.
-                        if (matriculaDemonstrativoPagamentoTotalizadorEntity != null)
-                        {
-                            // Since Valor is decimal and ValorTotalizador is nullable decimal, use null-coalescing operator.
-                            if (matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.HasValue &&
-                                matriculaDemonstrativoPagamentoTotalizadorEntity.Valor == 0)
-                                matriculaDemonstrativoPagamentoTotalizadorEntity.Valor = matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.Value;
-
-                            matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador = null;   //  limpa o temporário.
-                        }
-
-                        if (!matriculasDemonstrativosPagamentoResult.ContainsKey(matriculaDemonstrativoPagamentoEntity.Guid))
-                        {
-                            matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoEventos = new List<MatriculaDemonstrativoPagamentoEventoEntity>();
-                            matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoTotalizadores = new List<MatriculaDemonstrativoPagamentoTotalizadorEntity>();
-
-                            matriculaEntity.Colaborador = pessoaFisicaEntity;
-                            matriculaEntity.Empregador = pessoaJuridicaEntity;
-
-                            matriculaDemonstrativoPagamentoEntity.Matricula = matriculaEntity;
-
-                            matriculasDemonstrativosPagamentoResult.Add(
-                                matriculaDemonstrativoPagamentoEntity.Guid,
-                                matriculaDemonstrativoPagamentoEntity);
-                        }
-
-                        MatriculaDemonstrativoPagamentoEntity current = matriculasDemonstrativosPagamentoResult[matriculaDemonstrativoPagamentoEntity.Guid];
-
-                        if (matriculaDemonstrativoPagamentoEventoEntity != null &&
-                            !current.MatriculaDemonstrativoPagamentoEventos.Any(
-                                mdpe => mdpe.IdEvento == matriculaDemonstrativoPagamentoEventoEntity.IdEvento))
-                        {
-                            matriculaDemonstrativoPagamentoEventoEntity.Evento = eventoEntity;
-
-                            current.MatriculaDemonstrativoPagamentoEventos.Add(
-                                matriculaDemonstrativoPagamentoEventoEntity);
-                        }
-
-                        if (matriculaDemonstrativoPagamentoTotalizadorEntity != null &&
-                            !current.MatriculaDemonstrativoPagamentoTotalizadores.Any(
-                                mdpt => mdpt.IdTotalizador == matriculaDemonstrativoPagamentoTotalizadorEntity.IdTotalizador))
-                        {
-                            matriculaDemonstrativoPagamentoTotalizadorEntity.Totalizador = totalizadorEntity;
-
-                            current.MatriculaDemonstrativoPagamentoTotalizadores.Add(
-                                matriculaDemonstrativoPagamentoTotalizadorEntity);
-                        }
-
-                        return null;
-                    },
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,ID,GUID,ID",
-                    transaction: this._transaction,
-                    commandType: CommandType.StoredProcedure);
-
-                return matriculasDemonstrativosPagamentoResult.Values;
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadDemonstrativosPagamento("UspObterMatriculasDemonstrativosPagamento");
         }
 
         /// <summary>
@@ -509,54 +214,11 @@
         /// <returns></returns>
         public IEnumerable<MatriculaDemonstrativoPagamentoEntity> GetByGuidColaborador(Guid guidColaborador)
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                var matriculasDemonstrativosPagamentoResult = new Dictionary<Guid, MatriculaDemonstrativoPagamentoEntity>();
-
-                this._connection.Query<MatriculaDemonstrativoPagamentoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaDemonstrativoPagamentoEventoEntity, EventoEntity, MatriculaDemonstrativoPagamentoEntity>(
-                    sql: "UspObterMatriculaDemonstrativoPagamentoPorIdColaborador",
-                    map: (mapMatriculaDemonstrativoPagamento, mapMatricula, mapPessoaFisica, mapPessoaJuridica, mapMatriculaDemonstrativoPagamentoEventos, mapEvento) =>
-                    {
-                        if (!matriculasDemonstrativosPagamentoResult.ContainsKey(mapMatriculaDemonstrativoPagamento.Guid))
-                        {
-                            mapMatricula.Colaborador = mapPessoaFisica;
-                            mapMatricula.Empregador = mapPessoaJuridica;
-
-                            mapMatriculaDemonstrativoPagamento.Matricula = mapMatricula;
-
-                            mapMatriculaDemonstrativoPagamento.MatriculaDemonstrativoPagamentoEventos = new List<MatriculaDemonstrativoPagamentoEventoEntity>();
-
-                            matriculasDemonstrativosPagamentoResult.Add(
-                                mapMatriculaDemonstrativoPagamento.Guid,
-                                mapMatriculaDemonstrativoPagamento);
-                        }
-
-                        MatriculaDemonstrativoPagamentoEntity current = matriculasDemonstrativosPagamentoResult[mapMatriculaDemonstrativoPagamento.Guid];
-
-                        if (mapMatriculaDemonstrativoPagamentoEventos != null && !current.MatriculaDemonstrativoPagamentoEventos.Contains(mapMatriculaDemonstrativoPagamentoEventos))
-                        {
-                            mapMatriculaDemonstrativoPagamentoEventos.Evento = mapEvento;
-
-                            current.MatriculaDemonstrativoPagamentoEventos.Add(
-                                mapMatriculaDemonstrativoPagamentoEventos);
-                        }
-
-                        return null;
-                    },
-                    param: new
-                    {
-                        GuidColaborador = guidColaborador,
-                    },
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,ID",
-                    transaction: this._transaction);
-
-                return matriculasDemonstrativosPagamentoResult.Values;
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadDemonstrativosPagamento("UspObterMatriculaDemonstrativoPagamentoPorIdColaborador",
+                new
+                {
+                    GuidColaborador = guidColaborador,
+                });
         }
 
         /// <summary>
@@ -615,6 +277,7 @@
                 return this._connection.Query<(Guid, string, decimal, string, string, string, string)>(
                     sql,
                     parameters,
+                    transaction: this._transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -644,6 +307,7 @@
                 return this._connection.Query<(Guid, string, decimal)>(
                     sql,
                     parameters,
+                    transaction: this._transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -681,7 +345,9 @@
                 return this._connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int, int)>(
                     sql,
                     parameters,
-                    commandType: CommandType.StoredProcedure);
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: ImportCommandTimeout,
+                    transaction: this._transaction);
             }
             catch
             {
@@ -761,6 +427,114 @@
         public Task<PagedResult<MatriculaDemonstrativoPagamentoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
         {
             throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Single mapping for the Payslip. The order of types and splitOn follows the order of the
+        /// columns in the procedures: Payslip, Registration, Employee, Employer, Payslip Event, Event,
+        /// Payslip Totalizer, and Totalizer.
+        /// </summary>
+        /// <param name="procedure">Stored procedure that returns the columns in this order.</param>
+        /// <param name="param">Stored procedure parameters.</param>
+        /// <returns>One Payslip per record, with deduplicated Events and Totalizers.</returns>
+        private IEnumerable<MatriculaDemonstrativoPagamentoEntity> LoadDemonstrativosPagamento(string procedure, object? param = null)
+        {
+            //  Maneira utilizada para trazer os relacionamentos 0:N.
+            var matriculasDemonstrativosPagamentoResult = new Dictionary<Guid, MatriculaDemonstrativoPagamentoEntity>();
+
+            this._connection.Query<MatriculaDemonstrativoPagamentoEntity>(
+                sql: procedure,
+                new[]
+                {
+                     typeof(MatriculaDemonstrativoPagamentoEntity),
+                     typeof(MatriculaEntity),
+                     typeof(PessoaFisicaEntity),
+                     typeof(PessoaJuridicaEntity),
+                     typeof(MatriculaDemonstrativoPagamentoEventoEntity),
+                     typeof(EventoEntity),
+                     typeof(MatriculaDemonstrativoPagamentoTotalizadorEntity),
+                     typeof(TotalizadorEntity),
+                },
+                obj =>
+                {
+                    var matriculaDemonstrativoPagamentoEntity = (MatriculaDemonstrativoPagamentoEntity)obj[0];
+                    var matriculaEntity = (MatriculaEntity)obj[1];
+                    var pessoaFisicaEntity = (PessoaFisicaEntity)obj[2];
+                    var pessoaJuridicaEntity = (PessoaJuridicaEntity)obj[3];
+                    var matriculaDemonstrativoPagamentoEventoEntity = (MatriculaDemonstrativoPagamentoEventoEntity)obj[4];
+                    var eventoEntity = (EventoEntity)obj[5];
+                    var matriculaDemonstrativoPagamentoTotalizadorEntity = (MatriculaDemonstrativoPagamentoTotalizadorEntity)obj[6];
+                    var totalizadorEntity = (TotalizadorEntity)obj[7];
+
+                    // Fallback para Valor do Evento.
+                    if (matriculaDemonstrativoPagamentoEventoEntity != null)
+                    {
+                        // Since Valor is decimal and ValorEvento is nullable decimal, use null-coalescing operator.
+                        if (matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.HasValue &&
+                            matriculaDemonstrativoPagamentoEventoEntity.Valor == 0)
+                            matriculaDemonstrativoPagamentoEventoEntity.Valor = matriculaDemonstrativoPagamentoEventoEntity.ValorEvento.Value;
+
+                        matriculaDemonstrativoPagamentoEventoEntity.ValorEvento = null; //  limpa o temporário.
+                    }
+
+                    // Fallback para Valor do Totalizador.
+                    if (matriculaDemonstrativoPagamentoTotalizadorEntity != null)
+                    {
+                        // Since Valor is decimal and ValorTotalizador is nullable decimal, use null-coalescing operator.
+                        if (matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.HasValue &&
+                            matriculaDemonstrativoPagamentoTotalizadorEntity.Valor == 0)
+                            matriculaDemonstrativoPagamentoTotalizadorEntity.Valor = matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador.Value;
+
+                        matriculaDemonstrativoPagamentoTotalizadorEntity.ValorTotalizador = null;   //  limpa o temporário.
+                    }
+
+                    if (!matriculasDemonstrativosPagamentoResult.ContainsKey(matriculaDemonstrativoPagamentoEntity.Guid))
+                    {
+                        matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoEventos = new List<MatriculaDemonstrativoPagamentoEventoEntity>();
+                        matriculaDemonstrativoPagamentoEntity.MatriculaDemonstrativoPagamentoTotalizadores = new List<MatriculaDemonstrativoPagamentoTotalizadorEntity>();
+
+                        matriculaEntity.Colaborador = pessoaFisicaEntity;
+                        matriculaEntity.Empregador = pessoaJuridicaEntity;
+
+                        matriculaDemonstrativoPagamentoEntity.Matricula = matriculaEntity;
+
+                        matriculasDemonstrativosPagamentoResult.Add(
+                            matriculaDemonstrativoPagamentoEntity.Guid,
+                            matriculaDemonstrativoPagamentoEntity);
+                    }
+
+                    MatriculaDemonstrativoPagamentoEntity current = matriculasDemonstrativosPagamentoResult[matriculaDemonstrativoPagamentoEntity.Guid];
+
+                    //  Compara pelo Guid do lançamento, e não pelo IdEvento: o mesmo Evento pode aparecer
+                    //  em mais de uma linha do Demonstrativo e as duas precisam ser devolvidas.
+                    if (matriculaDemonstrativoPagamentoEventoEntity != null &&
+                        !current.MatriculaDemonstrativoPagamentoEventos.Any(
+                            mdpe => mdpe.Guid == matriculaDemonstrativoPagamentoEventoEntity.Guid))
+                    {
+                        matriculaDemonstrativoPagamentoEventoEntity.Evento = eventoEntity;
+
+                        current.MatriculaDemonstrativoPagamentoEventos.Add(
+                            matriculaDemonstrativoPagamentoEventoEntity);
+                    }
+
+                    if (matriculaDemonstrativoPagamentoTotalizadorEntity != null &&
+                        !current.MatriculaDemonstrativoPagamentoTotalizadores.Any(
+                            mdpt => mdpt.Guid == matriculaDemonstrativoPagamentoTotalizadorEntity.Guid))
+                    {
+                        matriculaDemonstrativoPagamentoTotalizadorEntity.Totalizador = totalizadorEntity;
+
+                        current.MatriculaDemonstrativoPagamentoTotalizadores.Add(
+                            matriculaDemonstrativoPagamentoTotalizadorEntity);
+                    }
+
+                    return null;
+                },
+                param: param,
+                splitOn: "GUID,GUID,GUID,GUID,GUID,ID,GUID,ID",
+                transaction: this._transaction,
+                commandType: CommandType.StoredProcedure);
+
+            return matriculasDemonstrativosPagamentoResult.Values;
         }
     }
 }

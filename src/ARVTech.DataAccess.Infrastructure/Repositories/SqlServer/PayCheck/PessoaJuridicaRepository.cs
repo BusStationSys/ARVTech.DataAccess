@@ -1,15 +1,16 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Threading.Tasks;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using Dapper;
     using Microsoft.Data.SqlClient;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using System.Transactions;
 
     public class PessoaJuridicaRepository : BaseRepository, IPessoaJuridicaRepository
     {
@@ -506,17 +507,9 @@
                     {
                         Conteudo = content,
                     },
+                    transaction: this._transaction,
+                    commandTimeout: ImportCommandTimeout,
                     commandType: CommandType.StoredProcedure);
-
-                //var result = this._connection.Execute(sql, parameters, commandType: System.Data.CommandType.StoredProcedure);
-                //this._connection.Execute(sql, parameters, commandType: System.Data.CommandType.StoredProcedure);
-
-                //var resultado = this._connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int)>(
-                //    sql,
-                //    parameters,
-                //    commandType: CommandType.StoredProcedure);
-
-                //return resultado;
             }
             catch
             {
@@ -596,26 +589,6 @@
         }
 
         public Task<(DateTime dataInicio, DateTime dataFim, int quantidadeRegistrosAtualizados, int quantidadeRegistrosInalterados, int quantidadeRegistrosInseridos)> ImportFileEmpregadoresAsync(string content)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<PessoaJuridicaEntity> IPessoaJuridicaRepository.GetByCnpjAsync(string cnpj)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<PessoaJuridicaEntity> IPessoaJuridicaRepository.GetByRazaoSocialAsync(string razaoSocial)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<PessoaJuridicaEntity> IPessoaJuridicaRepository.GetByRazaoSocialAndCnpjAsync(string razaoSocial, string cnpj)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<(DateTime dataInicio, DateTime dataFim, int quantidadeRegistrosAtualizados, int quantidadeRegistrosInalterados, int quantidadeRegistrosInseridos)> IPessoaJuridicaRepository.ImportFileEmpregadoresAsync(string content)
         {
             throw new NotImplementedException();
         }

@@ -18,6 +18,8 @@
 
         protected SqlConnection? _connection;
 
+        protected SqlTransaction? _transaction;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="BaseQuery"/> class without a database connection.
         /// Use this constructor when the query operates exclusively with stored procedures.
@@ -30,11 +32,13 @@
         /// Use this constructor when the query executes inline SQL statements.
         /// </summary>
         /// <param name="connection">The database connection used to execute the query.</param>
-        protected BaseQuery(SqlConnection connection)
+        /// <param name="transaction">The database transaction used to execute the query.</param>
+        protected BaseQuery(SqlConnection connection, SqlTransaction? transaction = null)
         {
             ArgumentNullException.ThrowIfNull(connection, nameof(connection));
 
             this._connection = connection;
+            this._transaction = transaction;
         }
 
         /// <summary>
@@ -154,9 +158,10 @@
         /// <returns>The column list for the SQL query.</returns>
         private string BuildColumnsFromTable(string tableName, string alias, string fieldsToIgnore)
         {
-            // Lazy: instancia somente na primeira chamada.
+            //  Lazy: instancia somente na primeira chamada.
             this._sqlServerFactory ??= new SqlServerFactory(
-                this._connection!);     //  Não vai chegar NULO aqui porque GetAllColumnsFromTable lança InvalidOperationException se _connection for nulo.
+                this._connection!,
+                this._transaction);     //  Não vai chegar NULO aqui porque GetAllColumnsFromTable lança InvalidOperationException se _connection for nulo.
 
             var sbColumns = new StringBuilder();
 

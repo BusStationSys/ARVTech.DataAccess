@@ -52,6 +52,10 @@
         protected readonly string TableAliasTotalizadores = "T";
         protected readonly string TableNameTotalizadores = "TOTALIZADORES";
 
+        private static readonly HashSet<Type> _mappedTypes = new();
+
+        protected const int ImportCommandTimeout = 600;
+
         private bool _disposedValue = false;    //  To detect redundant calls.
 
         protected readonly string ParameterSymbol = "@";
@@ -229,29 +233,34 @@
         /// <param name="entityType">The type of the entity to map.</param>
         protected void MapAttributeToField(Type entityType)
         {
-            var map = new CustomPropertyTypeMap(
-                entityType,
-                (type, columnName) =>
+            //  SetTypeMap é global e, a cada chamada, descarta tudo o que o Dapper já compilou para o tipo.
+            //  Registrar uma única vez por processo mantém esse cache vivo entre as requisições.
+            lock (_mappedTypes)
+            {
+                if (!_mappedTypes.Add(entityType))
+                    return;
+
+                var map = new CustomPropertyTypeMap(entityType, (type, columnName) =>
                 {
                     var properties = type.GetProperties();
 
                     // 1) Tenta encontrar pela DescriptionAttribute.
-                    var propertyByDescription = properties.FirstOrDefault(
-                        prop => this.GetDescriptionFromAttribute(prop) == columnName);
+                    var propertyByDescription = properties.FirstOrDefault(prop => this.GetDescriptionFromAttribute(prop) == columnName);
 
                     if (propertyByDescription != null)
                         return propertyByDescription;
 
                     // 2) Fallback: casa pelo nome da propriedade (case-insensitive),
                     // apenas para propriedades sem DescriptionAttribute definido.
-                    return properties.FirstOrDefault(
-                        prop => this.GetDescriptionFromAttribute(prop) == null &&
-                                string.Equals(prop.Name, columnName, StringComparison.OrdinalIgnoreCase));
+                    return properties.FirstOrDefault(prop => this.GetDescriptionFromAttribute(prop) == null && string.Equals(prop.Name,
+                        columnName,
+                        StringComparison.OrdinalIgnoreCase));
                 });
 
-            SqlMapper.SetTypeMap(
-                entityType,
-                map);
+                SqlMapper.SetTypeMap(
+                    entityType,
+                    map);
+            }
         }
 
         /// <summary>

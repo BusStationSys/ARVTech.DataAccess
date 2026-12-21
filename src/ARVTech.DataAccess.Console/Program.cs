@@ -11,11 +11,11 @@
     using ARVTech.DataAccess.Contracts.PayCheck.Responses;
     using ARVTech.DataAccess.DbManager;
     using ARVTech.DataAccess.DbManager.Enums;
-    using ARVTech.DataAccess.Service.UniPayCheck;
-    using ARVTech.DataAccess.Service.UniPayCheck.Mappings;
+    using ARVTech.DataAccess.Service.PayCheck;
+    using ARVTech.DataAccess.Service.PayCheck.Mappings;
     using ARVTech.Shared.Security.Implementations;
     using ARVTech.Shared.Security.Interfaces;
-    using ARVTech.Transmission.Engine.UniPayCheck;
+    using ARVTech.Transmission.Engine.PayCheck;
     using AutoMapper;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
@@ -224,10 +224,10 @@
                     continue;
                 }
 
-                var transmissionUniPayCheck = new TransmissionUniPayCheck(
+                var transmissionPayCheck = new TransmissionPayCheck(
                     pathDirectoryOrFileNameSource);
 
-                var conteudoDemonstrativosPagamento = transmissionUniPayCheck.GetConteudoDemonstrativosPagamento();
+                var conteudoDemonstrativosPagamento = transmissionPayCheck.GetConteudoDemonstrativosPagamento();
 
                 if (string.IsNullOrEmpty(
                     conteudoDemonstrativosPagamento))
@@ -305,10 +305,10 @@
                 !File.Exists(pathDirectoryOrFileNameSource))
                 return;
 
-            var transmissionUniPayCheck = new TransmissionUniPayCheck(
+            var transmissionPayCheck = new TransmissionPayCheck(
                 pathDirectoryOrFileNameSource);
 
-            var conteudoEmpregadores = transmissionUniPayCheck.GetConteudoEmpregadores();
+            var conteudoEmpregadores = transmissionPayCheck.GetConteudoEmpregadores();
 
             if (string.IsNullOrEmpty(
                 conteudoEmpregadores))
@@ -387,10 +387,10 @@
                     continue;
                 }
 
-                var transmissionUniPayCheck = new TransmissionUniPayCheck(
+                var transmissionPayCheck = new TransmissionPayCheck(
                     pathDirectoryOrFileNameSource);
 
-                var conteudoEspelhosPonto = transmissionUniPayCheck.GetConteudoEspelhosPonto();
+                var conteudoEspelhosPonto = transmissionPayCheck.GetConteudoEspelhosPonto();
 
                 if (string.IsNullOrEmpty(
                     conteudoEspelhosPonto))
@@ -478,10 +478,10 @@
                     continue;
                 }
 
-                var transmissionUniPayCheck = new TransmissionUniPayCheck(
+                var transmissionPayCheck = new TransmissionPayCheck(
                     pathDirectoryOrFileNameSource);
 
-                var conteudoMatriculas = transmissionUniPayCheck.GetConteudoMatriculas();
+                var conteudoMatriculas = transmissionPayCheck.GetConteudoMatriculas();
 
                 if (string.IsNullOrEmpty(
                     conteudoMatriculas))

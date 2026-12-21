@@ -207,12 +207,8 @@
             {
                 if (disposing)
                 {
-                    if (this._connection?.State == ConnectionState.Open)
-                        this._connection.Dispose();
-
                     this._connection = null;
 
-                    this._transaction?.Dispose();
                     this._transaction = null;
                 }
 

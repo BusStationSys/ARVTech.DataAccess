@@ -1,15 +1,16 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Threading.Tasks;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using Dapper;
     using Microsoft.Data.SqlClient;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using System.Transactions;
 
     public class MatriculaEspelhoPontoRepository : BaseRepository, IMatriculaEspelhoPontoRepository
     {
@@ -137,63 +138,11 @@
         /// <returns>If success, the object with the persistent database record. Otherwise, an exception detailing the problem.</returns>
         public MatriculaEspelhoPontoEntity Get(Guid guid)
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                var matriculasEspelhoPontoResult = new Dictionary<Guid, MatriculaEspelhoPontoEntity>();
-
-                base._connection.Query<MatriculaEspelhoPontoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEspelhoPontoCalculoEntity, CalculoEntity, MatriculaEspelhoPontoMarcacaoEntity, MatriculaEspelhoPontoEntity>(
-                    "UspObterMatriculaEspelhoPontoPorId",
-                    map: (mapMatriculaEspelhoPonto, mapMatricula, mapPessoaFisica, mapPessoaJuridica, mapMatriculaEspelhoPontoCalculos, mapCalculo, mapMatriculaEspelhoPontoMarcacoes) =>
-                    {
-                        if (!matriculasEspelhoPontoResult.ContainsKey(mapMatriculaEspelhoPonto.Guid))
-                        {
-                            mapMatricula.Colaborador = mapPessoaFisica;
-                            mapMatricula.Empregador = mapPessoaJuridica;
-
-                            mapMatriculaEspelhoPonto.Matricula = mapMatricula;
-
-                            mapMatriculaEspelhoPonto.MatriculaEspelhoPontoCalculos = new List<MatriculaEspelhoPontoCalculoEntity>();
-
-                            mapMatriculaEspelhoPonto.MatriculaEspelhoPontoMarcacoes = new List<MatriculaEspelhoPontoMarcacaoEntity>();
-
-                            matriculasEspelhoPontoResult.Add(
-                                mapMatriculaEspelhoPonto.Guid,
-                                mapMatriculaEspelhoPonto);
-                        }
-
-                        MatriculaEspelhoPontoEntity current = matriculasEspelhoPontoResult[mapMatriculaEspelhoPonto.Guid];
-
-                        if (mapMatriculaEspelhoPontoCalculos != null && !current.MatriculaEspelhoPontoCalculos.Contains(mapMatriculaEspelhoPontoCalculos))
-                        {
-                            mapMatriculaEspelhoPontoCalculos.Calculo = mapCalculo;
-
-                            current.MatriculaEspelhoPontoCalculos.Add(
-                                mapMatriculaEspelhoPontoCalculos);
-                        }
-
-                        if (mapMatriculaEspelhoPontoMarcacoes != null && !current.MatriculaEspelhoPontoMarcacoes.Contains(mapMatriculaEspelhoPontoMarcacoes))
-                        {
-                            current.MatriculaEspelhoPontoMarcacoes.Add(
-                                mapMatriculaEspelhoPontoMarcacoes);
-                        }
-
-                        return null;
-                    },
-                    param: new
-                    {
-                        Guid = guid,
-                    },
-                    commandType: CommandType.StoredProcedure,
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,ID,GUID",
-                    transaction: this._transaction);
-
-                return matriculasEspelhoPontoResult.Values.FirstOrDefault();
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadEspelhosPonto("UspObterMatriculaEspelhoPontoPorId",
+                new
+                {
+                    Guid = guid,
+                }).FirstOrDefault();
         }
 
         /// <summary>
@@ -204,63 +153,12 @@
         /// <returns>If success, the object with the persistent database record. Otherwise, an exception detailing the problem.</returns>
         public IEnumerable<MatriculaEspelhoPontoEntity> Get(string competencia, string matricula)
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                var matriculasEspelhoPontoResult = new Dictionary<Guid, MatriculaEspelhoPontoEntity>();
-
-                base._connection.Query<MatriculaEspelhoPontoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoMarcacaoEntity, CalculoEntity, MatriculaEspelhoPontoEntity>(
-                    "UspObterMatriculaEspelhoPontoPorCompetenciaEMatricula",
-                    map: (mapMatriculaEspelhoPonto, mapMatricula, mapPessoaFisica, mapPessoaJuridica, mapMatriculaEspelhoPontoCalculos, mapMatriculaEspelhoPontoMarcacoes, mapCalculo) =>
-                    {
-                        if (!matriculasEspelhoPontoResult.ContainsKey(mapMatriculaEspelhoPonto.Guid))
-                        {
-                            mapMatricula.Colaborador = mapPessoaFisica;
-                            mapMatricula.Empregador = mapPessoaJuridica;
-
-                            mapMatriculaEspelhoPonto.Matricula = mapMatricula;
-
-                            mapMatriculaEspelhoPonto.MatriculaEspelhoPontoMarcacoes = new List<MatriculaEspelhoPontoMarcacaoEntity>();
-
-                            mapMatriculaEspelhoPonto.MatriculaEspelhoPontoCalculos = new List<MatriculaEspelhoPontoCalculoEntity>();
-
-                            matriculasEspelhoPontoResult.Add(
-                                mapMatriculaEspelhoPonto.Guid,
-                                mapMatriculaEspelhoPonto);
-                        }
-
-                        MatriculaEspelhoPontoEntity current = matriculasEspelhoPontoResult[mapMatriculaEspelhoPonto.Guid];
-
-                        if (mapMatriculaEspelhoPontoMarcacoes != null && !current.MatriculaEspelhoPontoMarcacoes.Contains(mapMatriculaEspelhoPontoMarcacoes))
-                        {
-                            current.MatriculaEspelhoPontoMarcacoes.Add(
-                                mapMatriculaEspelhoPontoMarcacoes);
-                        }
-
-                        if (mapMatriculaEspelhoPontoCalculos != null && !current.MatriculaEspelhoPontoCalculos.Contains(mapMatriculaEspelhoPontoCalculos))
-                        {
-                            mapMatriculaEspelhoPontoCalculos.Calculo = mapCalculo;
-
-                            current.MatriculaEspelhoPontoCalculos.Add(
-                                mapMatriculaEspelhoPontoCalculos);
-                        }
-
-                        return null;
-                    },
-                    param: new
-                    {
-                        Competencia = competencia,
-                        Matricula = matricula,
-                    },
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,GUID,ID",
-                    transaction: this._transaction);
-
-                return matriculasEspelhoPontoResult.Values;
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadEspelhosPonto("UspObterMatriculaEspelhoPontoPorCompetenciaEMatricula",
+                new
+                {
+                    Competencia = competencia,
+                    Matricula = matricula,
+                });
         }
 
         /// <summary>
@@ -269,50 +167,7 @@
         /// <returns>If success, the list with all "Matrículas Espelhos Pagamento" records. Otherwise, an exception detailing the problem.</returns>
         public IEnumerable<MatriculaEspelhoPontoEntity> GetAll()
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                Dictionary<Guid, MatriculaEspelhoPontoEntity> matriculasEspelhosPontoResult = new Dictionary<Guid, MatriculaEspelhoPontoEntity>();
-
-                base._connection.Query<MatriculaEspelhoPontoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoMarcacaoEntity, CalculoEntity, MatriculaEspelhoPontoEntity>(
-                    "UspObterMatriculasEspelhosPonto",
-                    map: (mapMatriculaEspelhoPonto, mapMatricula, mapPessoaFisica, mapPessoaJuridica, mapMatriculaEspelhoPontoCalculos, mapMatriculaEspelhoPontoMarcacoes, mapCalculos) =>
-                    {
-                        if (!matriculasEspelhosPontoResult.ContainsKey(mapMatriculaEspelhoPonto.Guid))
-                        {
-                            mapMatricula.Colaborador = mapPessoaFisica;
-                            mapMatricula.Empregador = mapPessoaJuridica;
-
-                            mapMatriculaEspelhoPonto.Matricula = mapMatricula;
-
-                            //mapMatriculaEspelhoPonto.MatriculaDemonstrativoPagamentoEventos = new List<MatriculaDemonstrativoPagamentoEventoEntity>();
-
-                            matriculasEspelhosPontoResult.Add(
-                                mapMatriculaEspelhoPonto.Guid,
-                                mapMatriculaEspelhoPonto);
-                        }
-
-                        MatriculaEspelhoPontoEntity current = matriculasEspelhosPontoResult[mapMatriculaEspelhoPonto.Guid];
-
-                        //if (mapMatriculaDemonstrativoPagamentoEventos != null && !current.MatriculaDemonstrativoPagamentoEventos.Contains(mapMatriculaDemonstrativoPagamentoEventos))
-                        //{
-                        //    mapMatriculaDemonstrativoPagamentoEventos.Evento = mapEvento;
-
-                        //    current.MatriculaDemonstrativoPagamentoEventos.Add(
-                        //        mapMatriculaDemonstrativoPagamentoEventos);
-                        //}
-
-                        return null;
-                    },
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,GUID,ID",
-                    transaction: this._transaction);
-
-                return matriculasEspelhosPontoResult.Values;
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadEspelhosPonto("UspObterMatriculasEspelhosPonto");
         }
 
         /// <summary>
@@ -322,63 +177,11 @@
         /// <returns></returns>
         public IEnumerable<MatriculaEspelhoPontoEntity> GetByGuidColaborador(Guid guidColaborador)
         {
-            try
-            {
-                //  Maneira utilizada para trazer os relacionamentos 0:N.
-                Dictionary<Guid, MatriculaEspelhoPontoEntity> matriculasEspelhosPontoResult = new Dictionary<Guid, MatriculaEspelhoPontoEntity>();
-
-                base._connection.Query<MatriculaEspelhoPontoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoMarcacaoEntity, CalculoEntity, MatriculaEspelhoPontoEntity>(
-                    "UspObterMatriculaEspelhoPontoPorIdColaborador",
-                    map: (mapMatriculaEspelhoPonto, mapMatricula, mapPessoaFisica, mapPessoaJuridica, mapMatriculaEspelhoPontoCalculos, mapMatriculaEspelhoPontoMarcacoes, mapCalculo) =>
-                    {
-                        if (!matriculasEspelhosPontoResult.ContainsKey(mapMatriculaEspelhoPonto.Guid))
-                        {
-                            mapMatricula.Colaborador = mapPessoaFisica;
-                            mapMatricula.Empregador = mapPessoaJuridica;
-
-                            mapMatriculaEspelhoPonto.Matricula = mapMatricula;
-
-                            mapMatriculaEspelhoPonto.MatriculaEspelhoPontoMarcacoes = new List<MatriculaEspelhoPontoMarcacaoEntity>();
-
-                            mapMatriculaEspelhoPonto.MatriculaEspelhoPontoCalculos = new List<MatriculaEspelhoPontoCalculoEntity>();
-
-                            matriculasEspelhosPontoResult.Add(
-                                mapMatriculaEspelhoPonto.Guid,
-                                mapMatriculaEspelhoPonto);
-                        }
-
-                        MatriculaEspelhoPontoEntity current = matriculasEspelhosPontoResult[mapMatriculaEspelhoPonto.Guid];
-
-                        if (mapMatriculaEspelhoPontoMarcacoes != null && !current.MatriculaEspelhoPontoMarcacoes.Contains(mapMatriculaEspelhoPontoMarcacoes))
-                        {
-                            current.MatriculaEspelhoPontoMarcacoes.Add(
-                                mapMatriculaEspelhoPontoMarcacoes);
-                        }
-
-                        if (mapMatriculaEspelhoPontoCalculos != null && !current.MatriculaEspelhoPontoCalculos.Contains(mapMatriculaEspelhoPontoCalculos))
-                        {
-                            mapMatriculaEspelhoPontoCalculos.Calculo = mapCalculo;
-
-                            current.MatriculaEspelhoPontoCalculos.Add(
-                                mapMatriculaEspelhoPontoCalculos);
-                        }
-
-                        return null;
-                    },
-                    param: new
-                    {
-                        GuidColaborador = guidColaborador,
-                    },
-                    commandType: CommandType.StoredProcedure,
-                    splitOn: "GUID,GUID,GUID,GUID,GUID,ID,GUID",
-                    transaction: this._transaction);
-
-                return matriculasEspelhosPontoResult.Values;
-            }
-            catch
-            {
-                throw;
-            }
+            return this.LoadEspelhosPonto("UspObterMatriculaEspelhoPontoPorIdColaborador",
+                new
+                {
+                    GuidColaborador = guidColaborador,
+                });
         }
 
         /// <summary>
@@ -410,6 +213,8 @@
                 return this._connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int, int)>(
                     sql,
                     parameters,
+                    transaction: this._transaction,
+                    commandTimeout: ImportCommandTimeout,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -476,6 +281,64 @@
         public Task<PagedResult<MatriculaEspelhoPontoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
         {
             throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Single mapping for the Timesheet. The order of types and splitOn follows the order of the
+        /// columns in the procedures: Timesheet, Registration, Employee, Employer, Timesheet Calculation, Calculation, and Punch.
+        /// </summary>
+        /// <param name="procedure">Stored procedure that returns the columns in this order.</param>
+        /// <param name="param">Stored procedure parameters.</param>
+        /// <returns>One Timesheet per record, with deduplicated Calculations and Punches.</returns>
+        private IEnumerable<MatriculaEspelhoPontoEntity> LoadEspelhosPonto(string procedure, object? param = null)
+        {
+            var espelhosPonto = new Dictionary<Guid, MatriculaEspelhoPontoEntity>();
+
+            this._connection.Query<MatriculaEspelhoPontoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEspelhoPontoCalculoEntity, CalculoEntity, MatriculaEspelhoPontoMarcacaoEntity, MatriculaEspelhoPontoEntity>(
+                procedure,
+                map: (mapEspelhoPonto, mapMatricula, mapPessoaFisica, mapPessoaJuridica, mapEspelhoPontoCalculo, mapCalculo, mapMarcacao) =>
+                {
+                    if (!espelhosPonto.TryGetValue(mapEspelhoPonto.Guid, out var current))
+                    {
+                        mapMatricula.Colaborador = mapPessoaFisica;
+                        mapMatricula.Empregador = mapPessoaJuridica;
+
+                        current = mapEspelhoPonto;
+                        current.Matricula = mapMatricula;
+                        current.MatriculaEspelhoPontoCalculos = new List<MatriculaEspelhoPontoCalculoEntity>();
+                        current.MatriculaEspelhoPontoMarcacoes = new List<MatriculaEspelhoPontoMarcacaoEntity>();
+
+                        espelhosPonto.Add(
+                            current.Guid,
+                            current);
+                    }
+
+                    //  O join repete cada Cálculo para cada Marcação. A comparação precisa ser pelo Guid:
+                    //  o Dapper cria um objeto novo por linha e Contains() compararia referências.
+                    if (mapEspelhoPontoCalculo != null &&
+                        !current.MatriculaEspelhoPontoCalculos.Any(
+                            mepc => mepc.Guid == mapEspelhoPontoCalculo.Guid))
+                    {
+                        mapEspelhoPontoCalculo.Calculo = mapCalculo;
+
+                        current.MatriculaEspelhoPontoCalculos.Add(
+                            mapEspelhoPontoCalculo);
+                    }
+
+                    if (mapMarcacao != null &&
+                        !current.MatriculaEspelhoPontoMarcacoes.Any(
+                            mepm => mepm.Guid == mapMarcacao.Guid))
+                        current.MatriculaEspelhoPontoMarcacoes.Add(
+                            mapMarcacao);
+
+                    return current;
+                },
+                param: param,
+                splitOn: "GUID,GUID,GUID,GUID,ID,GUID",
+                transaction: this._transaction,
+                commandType: CommandType.StoredProcedure);
+
+            return espelhosPonto.Values;
         }
     }
 }
