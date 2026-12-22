@@ -31,17 +31,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoCalculoRepository.Delete(
+                connection.RepositoriesPayCheck.MatriculaEspelhoPontoCalculoRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                {
-                    connection.Rollback();
-                }
+                connection.Rollback();
 
                 throw;
             }
@@ -66,7 +63,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoCalculoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoCalculoRepository.Get(
                         guid);
 
                     return this._mapper.Map<MatriculaEspelhoPontoCalculoResponse>(
@@ -89,7 +86,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<MatriculaEspelhoPontoCalculoResponse>>(
                         entity);
@@ -117,7 +114,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoCalculoRepository.GetByGuidMatriculaEspelhoPontoAndIdCalculo(
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoCalculoRepository.GetByGuidMatriculaEspelhoPontoAndIdCalculo(
                         guidMatriculaEspelhoPonto,
                         idCalculo);
 
@@ -152,12 +149,12 @@
                 {
                     string x = string.Empty;
 
-                    //entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Update(
+                    //entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Update(
                     //    entity);
                 }
                 else
                 {
-                    entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoCalculoRepository.Create(
+                    entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoCalculoRepository.Create(
                         entity);
                 }
 
@@ -168,8 +165,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

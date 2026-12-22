@@ -1,6 +1,6 @@
 ﻿namespace ARVTech.DataAccess.CQRS.Queries.Destin
 {
-    using Microsoft.Data.SqlClient;
+    using ARVTech.DataAccess.DbFactories;
 
     public class ModalidadeQuery : BaseQuery
     {
@@ -49,19 +49,13 @@
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="connection"></param>
-        public ModalidadeQuery(SqlConnection connection) :
-            base(connection)
+        /// <param name="dbSession">Current connection and transaction of the Unit of Work.</param>
+        public ModalidadeQuery(IDbSession dbSession) :
+            base(dbSession)
         {
             this._columnsModalidades = base.GetAllColumnsFromTable(
                 "MODALIDADE",
                 "M");
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
     }
 }

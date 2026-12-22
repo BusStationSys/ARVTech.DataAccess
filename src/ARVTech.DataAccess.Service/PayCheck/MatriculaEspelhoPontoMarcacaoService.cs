@@ -31,15 +31,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoMarcacaoRepository.Delete(
+                connection.RepositoriesPayCheck.MatriculaEspelhoPontoMarcacaoRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -64,7 +63,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoMarcacaoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoMarcacaoRepository.Get(
                         guid);
 
                     return this._mapper.Map<MatriculaEspelhoPontoMarcacaoResponse>(
@@ -87,7 +86,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoMarcacaoRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoMarcacaoRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<MatriculaEspelhoPontoMarcacaoResponse>>(
                         entity);
@@ -115,7 +114,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoMarcacaoRepository.GetByGuidMatriculaEspelhoPontoAndData(
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoMarcacaoRepository.GetByGuidMatriculaEspelhoPontoAndData(
                         guidMatriculaEspelhoPonto,
                         data);
 
@@ -150,12 +149,12 @@
                 {
                     string x = string.Empty;
 
-                    //entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Update(
+                    //entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Update(
                     //    entity);
                 }
                 else
                 {
-                    entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoMarcacaoRepository.Create(
+                    entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoMarcacaoRepository.Create(
                         entity);
                 }
 
@@ -166,8 +165,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

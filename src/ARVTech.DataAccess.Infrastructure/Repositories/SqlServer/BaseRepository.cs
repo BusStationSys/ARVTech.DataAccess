@@ -1,5 +1,8 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer
 {
+    using ARVTech.DataAccess.DbFactories;
+    using Dapper;
+    using Microsoft.Data.SqlClient;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel;
@@ -8,10 +11,9 @@
     using System.Linq;
     using System.Reflection;
     using System.Text;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
+    using System.Transactions;
 
-    public abstract class BaseRepository : IDisposable
+    public abstract class BaseRepository
     {
         protected readonly string TableAliasCalculos = "C";
         protected readonly string TableNameCalculos = "CALCULOS";
@@ -56,23 +58,28 @@
 
         protected const int ImportCommandTimeout = 600;
 
-        private bool _disposedValue = false;    //  To detect redundant calls.
-
         protected readonly string ParameterSymbol = "@";
 
-        protected SqlConnection? _connection;
-
-        protected SqlTransaction? _transaction;
+        private readonly IDbSession _session;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="BaseRepository"/> class with the specified SQL connection and optional transaction.
+        /// Current connection of the Unit of Work, read on each command.
         /// </summary>
-        /// <param name="connection">The SQL connection to use.</param>
-        /// <param name="transaction">An optional SQL transaction to use.</param>
-        protected BaseRepository(SqlConnection connection, SqlTransaction? transaction)
+        protected SqlConnection Connection => this._session.Connection;
+
+        /// <summary>
+        /// Transação corrente do Unit of Work, lida a cada comando. Sempre reflete o
+        /// BeginTransaction/CommitTransaction/Rollback mais recente.
+        /// </summary>
+        protected SqlTransaction? Transaction => this._session.Transaction;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BaseRepository"/> class.
+        /// </summary>
+        /// <param name="dbSession">Current connection and transaction of the Unit of Work..</param>
+        protected BaseRepository(IDbSession dbSession)
         {
-            this._connection = connection;
-            this._transaction = transaction;
+            this._session = dbSession ?? throw new ArgumentNullException(nameof(dbSession));
         }
 
         /// <summary>
@@ -118,8 +125,8 @@
 
             var command = new SqlCommand(
                 cmdText,
-                this._connection,
-                this._transaction)
+                this.Connection,
+                this.Transaction)
             {
                 CommandTimeout = 0,
                 CommandType = commandType,
@@ -162,10 +169,10 @@
         /// <returns>An enumerable collection of objects of type <typeparamref name="T"/>.</returns>
         protected IEnumerable<T> LoadData<T, U>(string sql, U parameters)
         {
-            return this._connection.Query<T>(
+            return this.Connection.Query<T>(
                 sql,
                 parameters,
-                transaction: this._transaction);
+                transaction: this.Transaction);
         }
 
         /// <summary>
@@ -245,14 +252,14 @@
                     var properties = type.GetProperties();
 
                     // 1) Tenta encontrar pela DescriptionAttribute.
-                    var propertyByDescription = properties.FirstOrDefault(prop => this.GetDescriptionFromAttribute(prop) == columnName);
+                    var propertyByDescription = properties.FirstOrDefault(prop => GetDescriptionFromAttribute(prop) == columnName);
 
                     if (propertyByDescription != null)
                         return propertyByDescription;
 
                     // 2) Fallback: casa pelo nome da propriedade (case-insensitive),
                     // apenas para propriedades sem DescriptionAttribute definido.
-                    return properties.FirstOrDefault(prop => this.GetDescriptionFromAttribute(prop) == null && string.Equals(prop.Name,
+                    return properties.FirstOrDefault(prop => GetDescriptionFromAttribute(prop) == null && string.Equals(prop.Name,
                         columnName,
                         StringComparison.OrdinalIgnoreCase));
                 });
@@ -266,38 +273,15 @@
         /// <summary>
         /// Retrieves the description from the DescriptionAttribute of the specified member.
         /// </summary>
-        /// <param name="member">The member to retrieve the description from.</param>
+        /// <param name="memberInfo">The member to retrieve the description from.</param>
         /// <returns>The description from the DescriptionAttribute, or <c>null</c> if not found.</returns>
-        protected string GetDescriptionFromAttribute(MemberInfo member)
+        protected static string? GetDescriptionFromAttribute(MemberInfo memberInfo)
         {
-            if (member == null)
+            if (memberInfo == null)
                 return null;
 
-            var descriptionAttribute = Attribute.GetCustomAttribute(member, typeof(DescriptionAttribute), false) as DescriptionAttribute;
+            var descriptionAttribute = Attribute.GetCustomAttribute(memberInfo, typeof(DescriptionAttribute), false) as DescriptionAttribute;
             return descriptionAttribute?.Description;
-        }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            if (!this._disposedValue)
-            {
-                if (disposing)
-                {
-                    // Apenas limpa as referências locais.
-                    // A conexão e a transação são de propriedade exclusiva do UnitOfWork.
-                    this._connection = null;
-                    this._transaction = null;
-                }
-
-                this._disposedValue = true;
-            }
-        }
-
-        public void Dispose()
-        {
-            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
-            this.Dispose(true);
-            GC.SuppressFinalize(this);
         }
     }
 }

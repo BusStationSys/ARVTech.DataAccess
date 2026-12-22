@@ -5,12 +5,12 @@
     using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using ARVTech.Shared;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class PessoaRepository : BaseRepository, IPessoaRepository
     {
@@ -19,10 +19,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="PessoaRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public PessoaRepository(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public PessoaRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -62,13 +61,13 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
-                    base.ParameterSymbol);
+                    this.Connection.Database,
+                    this.ParameterSymbol);
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: cmdText,
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Guid);
@@ -101,16 +100,16 @@
                     CultureInfo.InvariantCulture,
                     cmdText,
                     this.ColumnsPessoas,
-                    base._connection.Database,
-                    base.ParameterSymbol);
+                    this.Connection.Database,
+                    this.ParameterSymbol);
 
-                var pessoa = this._connection.Query<PessoaEntity>(
+                var pessoa = this.Connection.Query<PessoaEntity>(
                     cmdText,
                     param: new
                     {
                         Guid = guid,
                     },
-                    this._transaction);
+                    this.Transaction);
 
                 return pessoa.FirstOrDefault();
             }
@@ -118,12 +117,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
 
         /// <summary>
@@ -164,7 +157,7 @@
             get
             {
                 if (this._columnsPessoas is null)
-                    this._columnsPessoas = base.GetAllColumnsFromTable(
+                    this._columnsPessoas = this.GetAllColumnsFromTable(
                         Constants.TableNamePessoas,
                         Constants.TableAliasPessoas);
 

@@ -5,12 +5,12 @@
     using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using ARVTech.Shared;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class MatriculaEspelhoPontoCalculoRepository : BaseRepository, IMatriculaEspelhoPontoCalculoRepository
     {
@@ -21,10 +21,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="MatriculaEspelhoPontoCalculoRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public MatriculaEspelhoPontoCalculoRepository(SqlConnection connection, SqlTransaction? transaction = null)
-            : base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public MatriculaEspelhoPontoCalculoRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -62,14 +61,14 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasEspelhosPontoCalculos,
                     base.ParameterSymbol);
 
-                var guid = base._connection.QuerySingle<Guid>(
+                var guid = this.Connection.QuerySingle<Guid>(
                     sql: cmdText,
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guid);
@@ -95,17 +94,17 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
-                    Constants.TableNameMatriculasDemonstrativosPagamentoTotalizadores,
-                    base.ParameterSymbol);
+                    this.Connection.Database,
+                    Constants.TableNameMatriculasEspelhosPontoCalculos,
+                    this.ParameterSymbol);
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     cmdText,
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -139,14 +138,14 @@
                     cmdText,
                     this.ColumnsMatriculasEspelhosPontoCalculos,
                     this.ColumnsMatriculasEspelhosPonto,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasEspelhosPontoCalculos,
                     Constants.TableAliasMatriculasEspelhosPontoCalculos,
                     Constants.TableNameMatriculasEspelhosPonto,
                     Constants.TableAliasMatriculasEspelhosPonto,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var matriculaEspelhoPontoCalculoEntity = base._connection.Query<MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoEntity, MatriculaEspelhoPontoCalculoEntity>(
+                var matriculaEspelhoPontoCalculoEntity = this.Connection.Query<MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoEntity, MatriculaEspelhoPontoCalculoEntity>(
                     cmdText,
                     map: (mapMatriculaEspelhoPontoCalculo, mapMatriculaEspelhoPonto) =>
                     {
@@ -159,7 +158,7 @@
                         Guid = guid,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaEspelhoPontoCalculoEntity.FirstOrDefault();
             }
@@ -189,14 +188,14 @@
                     cmdText,
                     this.ColumnsMatriculasEspelhosPontoCalculos,
                     this.ColumnsMatriculasEspelhosPonto,
-                    base._connection.Database,
-                    Constants.TableNameMatriculasDemonstrativosPagamentoTotalizadores,
-                    Constants.TableAliasMatriculasDemonstrativosPagamentoTotalizadores,
-                    Constants.TableNameMatriculasDemonstrativosPagamento,
-                    Constants.TableAliasMatriculasDemonstrativosPagamento,
-                    base.ParameterSymbol);
+                    this.Connection.Database,
+                    Constants.TableNameMatriculasEspelhosPontoCalculos,
+                    Constants.TableAliasMatriculasEspelhosPontoCalculos,
+                    Constants.TableNameMatriculasEspelhosPonto,
+                    Constants.TableAliasMatriculasEspelhosPonto,
+                    this.ParameterSymbol);
 
-                var matriculasEspelhosPontoCalculosEntities = base._connection.Query<MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoEntity, MatriculaEspelhoPontoCalculoEntity>(
+                var matriculasEspelhosPontoCalculosEntities = this.Connection.Query<MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoEntity, MatriculaEspelhoPontoCalculoEntity>(
                     cmdText,
                     map: (mapMatriculaEspelhoPontoCalculo, mapMatriculaEspelhoPonto) =>
                     {
@@ -205,7 +204,7 @@
                         return mapMatriculaEspelhoPontoCalculo;
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculasEspelhosPontoCalculosEntities;
             }
@@ -213,11 +212,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
         }
 
         public Task<IEnumerable<MatriculaEspelhoPontoCalculoEntity>> GetAllAsync()
@@ -268,14 +262,14 @@
                     cmdText,
                     this.ColumnsMatriculasEspelhosPontoCalculos,
                     this.ColumnsMatriculasEspelhosPonto,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasEspelhosPontoCalculos,
                     Constants.TableAliasMatriculasEspelhosPontoCalculos,
                     Constants.TableNameMatriculasEspelhosPonto,
                     Constants.TableAliasMatriculasEspelhosPonto,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var matriculaEspelhoPontoCalculoEntity = base._connection.Query<MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoEntity, MatriculaEspelhoPontoCalculoEntity>(
+                var matriculaEspelhoPontoCalculoEntity = this.Connection.Query<MatriculaEspelhoPontoCalculoEntity, MatriculaEspelhoPontoEntity, MatriculaEspelhoPontoCalculoEntity>(
                     cmdText,
                     map: (mapMatriculaEspelhoPontoCalculo, mapMatriculaEspelhoPonto) =>
                     {
@@ -289,7 +283,7 @@
                         IdCalculo = idCalculo,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaEspelhoPontoCalculoEntity.FirstOrDefault();
             }

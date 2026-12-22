@@ -5,12 +5,12 @@
     using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using ARVTech.Shared;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class MatriculaDemonstrativoPagamentoEventoRepository : BaseRepository, IMatriculaDemonstrativoPagamentoEventoRepository
     {
@@ -21,10 +21,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="MatriculaDemonstrativoPagamentoEventoRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public MatriculaDemonstrativoPagamentoEventoRepository(SqlConnection connection, SqlTransaction? transaction = null)
-            : base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public MatriculaDemonstrativoPagamentoEventoRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -64,14 +63,14 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoEventos,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var guid = base._connection.QuerySingle<Guid>(
+                var guid = this.Connection.QuerySingle<Guid>(
                     sql: cmdText,
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guid);
@@ -97,17 +96,17 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoEventos,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     cmdText,
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -141,14 +140,14 @@
                     cmdText,
                     this.ColumnsMatriculasDemonstrativoPagamentoEventos,
                     this.ColumnsMatriculasDemonstrativoPagamento,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoEventos,
                     Constants.TableAliasMatriculasDemonstrativosPagamentoEventos,
                     Constants.TableNameMatriculasDemonstrativosPagamento,
                     Constants.TableAliasMatriculasDemonstrativosPagamento,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var matriculaDemonstrativoPagamentoEventoEntity = base._connection.Query<MatriculaDemonstrativoPagamentoEventoEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoEventoEntity>(
+                var matriculaDemonstrativoPagamentoEventoEntity = this.Connection.Query<MatriculaDemonstrativoPagamentoEventoEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoEventoEntity>(
                     cmdText,
                     map: (mapMatriculaDemonstrativoEventoPagamento, mapMatriculaDemonstrativoPagamento) =>
                     {
@@ -161,7 +160,7 @@
                         Guid = guid,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaDemonstrativoPagamentoEventoEntity.FirstOrDefault();
             }
@@ -191,13 +190,13 @@
                     cmdText,
                     this.ColumnsMatriculasDemonstrativoPagamentoEventos,
                     this.ColumnsMatriculasDemonstrativoPagamento,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoEventos,
                     Constants.TableAliasMatriculasDemonstrativosPagamentoEventos,
                     Constants.TableNameMatriculasDemonstrativosPagamento,
                     Constants.TableAliasMatriculasDemonstrativosPagamento);
 
-                var matriculaDemonstrativoPagamentoEventoEntities = base._connection.Query<MatriculaDemonstrativoPagamentoEventoEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoEventoEntity>(
+                var matriculaDemonstrativoPagamentoEventoEntities = this.Connection.Query<MatriculaDemonstrativoPagamentoEventoEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoEventoEntity>(
                     cmdText,
                     map: (mapMatriculaDemonstrativoEventoPagamento, mapMatriculaDemonstrativoPagamento) =>
                     {
@@ -206,7 +205,7 @@
                         return mapMatriculaDemonstrativoEventoPagamento;
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaDemonstrativoPagamentoEventoEntities;
             }
@@ -289,14 +288,14 @@
                     cmdText,
                     this.ColumnsMatriculasDemonstrativoPagamentoEventos,
                     this.ColumnsMatriculasDemonstrativoPagamento,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoEventos,
                     Constants.TableAliasMatriculasDemonstrativosPagamentoEventos,
                     Constants.TableNameMatriculasDemonstrativosPagamento,
                     Constants.TableAliasMatriculasDemonstrativosPagamento,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var matriculaDemonstrativoPagamentoEventoEntity = base._connection.Query<MatriculaDemonstrativoPagamentoEventoEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoEventoEntity>(
+                var matriculaDemonstrativoPagamentoEventoEntity = this.Connection.Query<MatriculaDemonstrativoPagamentoEventoEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoEventoEntity>(
                     cmdText,
                     map: (mapMatriculaDemonstrativoEventoPagamento, mapMatriculaDemonstrativoPagamento) =>
                     {
@@ -310,7 +309,7 @@
                         IdEvento = idEvento,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaDemonstrativoPagamentoEventoEntity.FirstOrDefault();
             }
@@ -342,13 +341,13 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
+                    this.Connection.Database,
                     this.ParameterSymbol);
 
-                base._connection.Execute(
+                this.Connection.Execute(
                     cmdText,
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Guid);

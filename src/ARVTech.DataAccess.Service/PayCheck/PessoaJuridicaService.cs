@@ -38,15 +38,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.Delete(
+                connection.RepositoriesPayCheck.PessoaJuridicaRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -71,7 +70,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.PessoaJuridicaRepository.Get(
                         guid);
 
                     return this._mapper.Map<PessoaJuridicaResponse?>(entity);
@@ -93,7 +92,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.PessoaJuridicaRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<PessoaJuridicaResponse>>(
                         entity);
@@ -121,7 +120,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.GetByCnpj(
+                    var entity = connection.RepositoriesPayCheck.PessoaJuridicaRepository.GetByCnpj(
                         cnpj);
 
                     return this._mapper.Map<PessoaJuridicaResponse>(
@@ -150,7 +149,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.GetByRazaoSocial(
+                    var entity = connection.RepositoriesPayCheck.PessoaJuridicaRepository.GetByRazaoSocial(
                         razaoSocial);
 
                     return this._mapper.Map<PessoaJuridicaResponse>(
@@ -174,7 +173,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos) = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.ImportFileEmpregadores(
+                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos) = connection.RepositoriesPayCheck.PessoaJuridicaRepository.ImportFileEmpregadores(
                         content);
 
                     return new ResumoImportacaoEmpregadoresResponse
@@ -214,7 +213,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.GetByRazaoSocialAndCnpj(
+                    var entity = connection.RepositoriesPayCheck.PessoaJuridicaRepository.GetByRazaoSocialAndCnpj(
                         razaoSocial,
                         cnpj);
 
@@ -257,7 +256,7 @@
                     entity = this._mapper.Map<PessoaJuridicaEntity>(
                         updateRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.Update(
+                    entity = connection.RepositoriesPayCheck.PessoaJuridicaRepository.Update(
                         entity.Guid,
                         entity);
                 }
@@ -266,7 +265,7 @@
                     entity = this._mapper.Map<PessoaJuridicaEntity>(
                         createRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.PessoaJuridicaRepository.Create(
+                    entity = connection.RepositoriesPayCheck.PessoaJuridicaRepository.Create(
                         entity);
                 }
 
@@ -277,8 +276,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

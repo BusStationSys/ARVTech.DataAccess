@@ -31,15 +31,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Delete(
+                connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -64,7 +63,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Get(
                         guid);
 
                     return this._mapper.Map<MatriculaDemonstrativoPagamentoTotalizadorResponse>(
@@ -87,7 +86,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<MatriculaDemonstrativoPagamentoTotalizadorResponse>>(
                         entity);
@@ -115,7 +114,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.GetByGuidMatriculaDemonstrativoPagamentoAndIdTotalizador(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.GetByGuidMatriculaDemonstrativoPagamentoAndIdTotalizador(
                         guidMatriculaDemonstrativoPagamento,
                         idTotalizador);
 
@@ -150,12 +149,12 @@
                 {
                     string x = string.Empty;
 
-                    //entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Update(
+                    //entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Update(
                     //    entity);
                 }
                 else
                 {
-                    entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Create(
+                    entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoTotalizadorRepository.Create(
                         entity);
                 }
 
@@ -166,8 +165,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

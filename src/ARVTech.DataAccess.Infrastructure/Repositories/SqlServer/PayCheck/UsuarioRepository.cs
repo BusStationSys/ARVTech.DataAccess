@@ -1,19 +1,18 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using ARVTech.DataAccess.CQRS.Commands;
-    using ARVTech.DataAccess.CQRS.Queries;
-    using ARVTech.DataAccess.Domain.Common;
-    using ARVTech.DataAccess.Domain.Entities.PayCheck;
-    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
-    using System.Transactions;
+    using ARVTech.DataAccess.CQRS.Commands;
+    using ARVTech.DataAccess.CQRS.Queries;
+    using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
+    using ARVTech.DataAccess.Domain.Entities.PayCheck;
+    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
+    using Dapper;
+    using Newtonsoft.Json;
 
     public class UsuarioRepository : BaseRepository, IUsuarioRepository
     {
@@ -24,10 +23,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="UsuarioRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public UsuarioRepository(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public UsuarioRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -47,9 +45,7 @@
 
             this._usuarioCommand = new UsuarioCommand();
 
-            this._usuarioQuery = new UsuarioQuery(
-                connection,
-                transaction);
+            this._usuarioQuery = new UsuarioQuery(dbSession);
         }
 
         /// <summary>
@@ -70,14 +66,14 @@
 
                 string sql = "UspSalvarUsuario";
 
-                var guid = this._connection.QuerySingle<Guid>(
+                var guid = this.Connection.QuerySingle<Guid>(
                     sql: sql,
                     param: new
                     {
                         DataJson = dataJson,
                     },
                     commandType: CommandType.StoredProcedure,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guid);
@@ -96,13 +92,13 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     this._usuarioCommand.CommandTextDelete(),
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -129,7 +125,7 @@
                 //  Maneira utilizada para trazer os relacionamentos 0:N.
                 var usuarioResult = new Dictionary<Guid, UsuarioEntity>();
 
-                this._connection.Query<UsuarioEntity, PessoaFisicaEntity, PessoaEntity, UsuarioEntity>(
+                this.Connection.Query<UsuarioEntity, PessoaFisicaEntity, PessoaEntity, UsuarioEntity>(
                     sql: sql,
                     map: (mapUsuario, mapPessoaFisica, mapPessoa) =>
                     {
@@ -165,7 +161,7 @@
                         Guid = guid,
                     },
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return usuarioResult.Values.FirstOrDefault();
@@ -187,7 +183,7 @@
                 //  Maneira utilizada para trazer os relacionamentos 0:N.
                 var usuariosResult = new Dictionary<Guid, UsuarioEntity>();
 
-                this._connection.Query<UsuarioEntity, PessoaFisicaEntity, PessoaEntity, UsuarioEntity>(
+                this.Connection.Query<UsuarioEntity, PessoaFisicaEntity, PessoaEntity, UsuarioEntity>(
                     sql: this._usuarioQuery.CommandTextGetAll(),
                     map: (mapUsuario, mapPessoaFisica, mapPessoa) =>
                     {
@@ -219,7 +215,7 @@
                         return null;
                     },
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return usuariosResult.Values;
             }
@@ -248,7 +244,7 @@
                 //  Maneira utilizada para trazer os relacionamentos 0:N.
                 var usuariosResult = new Dictionary<Guid, UsuarioEntity>();
 
-                this._connection.Query<UsuarioEntity, PessoaFisicaEntity, PessoaEntity, UsuarioEntity>(
+                this.Connection.Query<UsuarioEntity, PessoaFisicaEntity, PessoaEntity, UsuarioEntity>(
                     sql: sql,
                     map: (mapUsuario, mapPessoaFisica, mapPessoa) =>
                     {
@@ -284,7 +280,7 @@
                         Filtro = cpfEmailUsername,
                     },
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return usuariosResult.Values;
@@ -316,7 +312,7 @@
 
                 string sql = "UspObterUsuariosNotificacoes";
 
-                return this._connection.Query<UsuarioNotificacaoEntity>(
+                return this.Connection.Query<UsuarioNotificacaoEntity>(
                     sql: sql,
                     param: new
                     {
@@ -326,7 +322,7 @@
                         GuidEmpregador = guidEmpregador,
                         GuidColaborador = guidColaborador,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -356,11 +352,11 @@
 
                 string sql = "UspSalvarUsuario";
 
-                var guidRequest = this._connection.QueryFirstOrDefault<Guid>(
+                var guidRequest = this.Connection.QueryFirstOrDefault<Guid>(
                     sql,
                     param: param,
                     commandType: CommandType.StoredProcedure,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guidRequest);
@@ -369,17 +365,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                this._usuarioQuery.Dispose();
-            }
-
-            // Delega o controle de _disposedValue e null dos campos para a base.
-            base.Dispose(disposing);
         }
 
         public Task<IEnumerable<UsuarioEntity>> GetAllAsync()

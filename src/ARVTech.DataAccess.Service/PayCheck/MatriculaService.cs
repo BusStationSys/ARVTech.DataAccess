@@ -44,7 +44,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaRepository.Get(
                         guid);
 
                     return this._mapper.Map<MatriculaResponse>(
@@ -68,7 +68,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entities = connection.RepositoriesUniPayCheck.MatriculaRepository.GetAniversariantesEmpresa(
+                    var entities = connection.RepositoriesPayCheck.MatriculaRepository.GetAniversariantesEmpresa(
                         mes);
 
                     return this._mapper.Map<IEnumerable<MatriculaResponse>>(
@@ -97,7 +97,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaRepository.GetByMatricula(
+                    var entity = connection.RepositoriesPayCheck.MatriculaRepository.GetByMatricula(
                         matricula);
 
                     return this._mapper.Map<MatriculaResponse>(
@@ -126,15 +126,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaRepository.Delete(
+                connection.RepositoriesPayCheck.MatriculaRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -156,11 +155,11 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos) = connection.RepositoriesUniPayCheck.MatriculaRepository.ImportFileMatriculas(
+                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos) = connection.RepositoriesPayCheck.MatriculaRepository.ImportFileMatriculas(
                         cnpj,
                         content);
 
-                    var matriculasCredenciaisUsuarios = connection.RepositoriesUniPayCheck.MatriculaRepository.GetToCredenciaisUsuarios(
+                    var matriculasCredenciaisUsuarios = connection.RepositoriesPayCheck.MatriculaRepository.GetToCredenciaisUsuarios(
                         dataInclusao: dataInicio);
 
                     if (matriculasCredenciaisUsuarios != null &&
@@ -198,7 +197,7 @@
                         }
 
                         //  Implementar método de sincronização de Credenciais entre Matrículas x Usuarios passando o dataTable.
-                        var (quantidadeRegistrosAtualizadosSincronizacao, quantidadeRegistrosInalteradosSincronizacao, quantidadeRegistrosInseridosSincronizacao) = connection.RepositoriesUniPayCheck.MatriculaRepository.SincronizarCredenciaisMatriculasUsuarios(
+                        var (quantidadeRegistrosAtualizadosSincronizacao, quantidadeRegistrosInalteradosSincronizacao, quantidadeRegistrosInseridosSincronizacao) = connection.RepositoriesPayCheck.MatriculaRepository.SincronizarCredenciaisMatriculasUsuarios(
                             dataTable);
 
                         dataTable.Dispose();
@@ -253,7 +252,7 @@
                     entity = this._mapper.Map<MatriculaEntity>(
                         updateRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.MatriculaRepository.Update(
+                    entity = connection.RepositoriesPayCheck.MatriculaRepository.Update(
                         entity.Guid,
                         entity);
                 }
@@ -264,7 +263,7 @@
                     entity = this._mapper.Map<MatriculaEntity>(
                         createRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.MatriculaRepository.Create(
+                    entity = connection.RepositoriesPayCheck.MatriculaRepository.Create(
                         entity);
                 }
 
@@ -275,7 +274,7 @@
                 //    key,
                 //    salarioNominal.ToString("#,###,###,##0.00"));
 
-                entity = connection.RepositoriesUniPayCheck.MatriculaRepository.Update(
+                entity = connection.RepositoriesPayCheck.MatriculaRepository.Update(
                     entity.Guid,
                     entity);
 
@@ -286,8 +285,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

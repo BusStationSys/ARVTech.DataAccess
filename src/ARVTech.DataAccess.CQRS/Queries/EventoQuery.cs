@@ -1,6 +1,6 @@
 ﻿namespace ARVTech.DataAccess.CQRS.Queries
 {
-    using Microsoft.Data.SqlClient;
+    using ARVTech.DataAccess.DbFactories;
 
     public class EventoQuery : BaseQuery
     {
@@ -53,19 +53,13 @@
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="connection"></param>
-        public EventoQuery(SqlConnection connection) :
-            base(connection)
+        /// <param name="dbSession">Current connection and transaction of the Unit of Work.</param>
+        public EventoQuery(IDbSession dbSession) :
+            base(dbSession)
         {
             this._columnsEventos = base.GetAllColumnsFromTable(
                 "EVENTOS",
                 "E");
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
     }
 }

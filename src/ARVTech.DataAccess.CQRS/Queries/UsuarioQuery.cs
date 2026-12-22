@@ -1,7 +1,7 @@
 ﻿namespace ARVTech.DataAccess.CQRS.Queries
 {
     using ARVTech.Shared;
-    using Microsoft.Data.SqlClient;
+    using ARVTech.DataAccess.DbFactories;
 
     public class UsuarioQuery : BaseQuery
     {
@@ -12,12 +12,11 @@
         private string? _columnsUsuarios;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="UsuarioQuery"/> class with the specified SQL connection.
+        /// 
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public UsuarioQuery(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection and transaction of the Unit of Work.</param>
+        public UsuarioQuery(IDbSession dbSession) :
+            base(dbSession)
         { }
 
         public override string CommandTextGetAll()
@@ -66,12 +65,6 @@
                                  WHERE ( LOWER([{Constants.TableAliasPessoasFisicas}].[CPF]) = @Filtro OR
                                          LOWER([{Constants.TableAliasPessoas}].[Email]) = @Filtro OR
                                          LOWER([{Constants.TableAliasUsuarios}].[UserName]) = @Filtro ) ";
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
 
         public override string CommandTextGetCustom(string where = "", string orderBy = "", uint? pageNumber = null, uint? pageSize = null)

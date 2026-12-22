@@ -38,15 +38,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.Delete(
+                connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -76,7 +75,7 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.DeleteEventosAndTotalizadoresByCompetenciaAndGuidMatricula(
+                connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.DeleteEventosAndTotalizadoresByCompetenciaAndGuidMatricula(
                     competencia,
                     guidMatricula);
 
@@ -84,8 +83,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -110,7 +108,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.Get(
                         guid);
 
                     return this._mapper.Map<MatriculaDemonstrativoPagamentoResponse>(
@@ -144,7 +142,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.Get(
                         competencia,
                         matricula);
 
@@ -168,7 +166,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<MatriculaDemonstrativoPagamentoResponse>>(
                         entity);
@@ -190,7 +188,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.GetByGuidColaborador(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.GetByGuidColaborador(
                         guidColaborador);
 
                     return this._mapper.Map<IEnumerable<MatriculaDemonstrativoPagamentoResponse>>(
@@ -216,7 +214,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.GetPendencias(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.GetPendencias(
                         competenciaInicial,
                         competenciaFinal);
 
@@ -242,7 +240,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var resultado = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.GetSalaryCompositionChart(
+                    var resultado = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.GetSalaryCompositionChart(
                         guidUsuario,
                         competencia);
 
@@ -276,7 +274,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var resultado = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.GetSalaryEvolutionChart(
+                    var resultado = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.GetSalaryEvolutionChart(
                         guidUsuario,
                         quantidadeMesesRetroativos);
 
@@ -306,7 +304,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos, quantidadeRegistrosRejeitados) = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.ImportFileDemonstrativosPagamento(
+                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos, quantidadeRegistrosRejeitados) = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.ImportFileDemonstrativosPagamento(
                         cnpj,
                         content);
 
@@ -356,7 +354,7 @@
                     entity = this._mapper.Map<MatriculaDemonstrativoPagamentoEntity>(
                         updateRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.Update(
+                    entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.Update(
                         entity.Guid,
                         entity);
                 }
@@ -365,7 +363,7 @@
                     entity = this._mapper.Map<MatriculaDemonstrativoPagamentoEntity>(
                         createRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoRepository.Create(
+                    entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoRepository.Create(
                         entity);
                 }
 
@@ -376,8 +374,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

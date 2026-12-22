@@ -8,37 +8,19 @@
     using ARVTech.DataAccess.DbFactories;
     using Microsoft.Data.SqlClient;
 
-    public abstract class BaseQuery : IDisposable
+    public abstract class BaseQuery
     {
-        private bool _disposedValue;
-
-        private SqlServerFactory? _sqlServerFactory;    // Lazy: instantiated only on the first call to GetAllColumnsFromTable.
-
         private static readonly ConcurrentDictionary<string, string> _columnsCache = new();
 
-        protected SqlConnection? _connection;
-
-        protected SqlTransaction? _transaction;
+        private readonly IDbSession _dbSession;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="BaseQuery"/> class without a database connection.
-        /// Use this constructor when the query operates exclusively with stored procedures.
+        /// Initializes a new instance of the <see cref="BaseQuery"/> class.
         /// </summary>
-        protected BaseQuery()
-        { }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BaseQuery"/> class with a database connection.
-        /// Use this constructor when the query executes inline SQL statements.
-        /// </summary>
-        /// <param name="connection">The database connection used to execute the query.</param>
-        /// <param name="transaction">The database transaction used to execute the query.</param>
-        protected BaseQuery(SqlConnection connection, SqlTransaction? transaction = null)
+        /// <param name="dbSession">Conexão e transação correntes do Unit of Work.</param>
+        protected BaseQuery(IDbSession dbSession)
         {
-            ArgumentNullException.ThrowIfNull(connection, nameof(connection));
-
-            this._connection = connection;
-            this._transaction = transaction;
+            this._dbSession = dbSession ?? throw new ArgumentNullException(nameof(dbSession));
         }
 
         /// <summary>
@@ -55,16 +37,13 @@
                 tableName,
                 nameof(tableName));
 
-            if (this._connection is null)
-                throw new InvalidOperationException(
-                    $"{nameof(GetAllColumnsFromTable)} requer uma conexão ativa." +
-                    $"Utilize o construtor que recebe {nameof(SqlConnection)}.");
-
             string cacheKey = $"{tableName}|{alias}|{fieldsToIgnore}";
 
             return _columnsCache.GetOrAdd(
                 cacheKey,
-                _ => this.BuildColumnsFromTable(tableName, alias, fieldsToIgnore));
+                key => this.BuildColumnsFromTable(tableName,
+                    alias,
+                    fieldsToIgnore));
         }
 
         /// <summary>
@@ -158,38 +137,38 @@
         /// <returns>The column list for the SQL query.</returns>
         private string BuildColumnsFromTable(string tableName, string alias, string fieldsToIgnore)
         {
-            //  Lazy: instancia somente na primeira chamada.
-            this._sqlServerFactory ??= new SqlServerFactory(
-                this._connection!,
-                this._transaction);     //  Não vai chegar NULO aqui porque GetAllColumnsFromTable lança InvalidOperationException se _connection for nulo.
-
             var sbColumns = new StringBuilder();
 
             string cmdText = $@" SELECT TOP 0 *
                                    FROM [dbo].[{tableName}] WITH(NOLOCK)
                                   WHERE 0 = 1 ";
 
-            using var reader = this._sqlServerFactory
-                .CreateCommand(cmdText)
-                .ExecuteReader();
-
-            using var schemaTable = reader.GetSchemaTable();
-
-            foreach (DataRow column in schemaTable.Rows)
+            using (var command = new SqlCommand(
+                cmdText,
+                this._dbSession.Connection,
+                this._dbSession.Transaction))
             {
-                if (sbColumns.Length > 0)
-                    sbColumns.Append(", ");
+                using (var reader = command.ExecuteReader())
+                {
+                    using var schemaTable = reader.GetSchemaTable();
 
-                if (!string.IsNullOrEmpty(alias))
-                    sbColumns.AppendFormat(
-                        CultureInfo.InvariantCulture,
-                        "{0}.",
-                        alias);
+                    foreach (DataRow column in schemaTable.Rows)
+                    {
+                        if (sbColumns.Length > 0)
+                            sbColumns.Append(", ");
 
-                sbColumns.AppendFormat(
-                    CultureInfo.InvariantCulture,
-                    "[{0}]",
-                    column["ColumnName"]);
+                        if (!string.IsNullOrEmpty(alias))
+                            sbColumns.AppendFormat(
+                                CultureInfo.InvariantCulture,
+                                "{0}.",
+                                alias);
+
+                        sbColumns.AppendFormat(
+                            CultureInfo.InvariantCulture,
+                            "[{0}]",
+                            column["ColumnName"]);
+                    }
+                }
             }
 
             if (string.IsNullOrEmpty(fieldsToIgnore))
@@ -213,23 +192,6 @@
             }
 
             return columns;
-        }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            if (this._disposedValue)
-                return;
-
-            if (disposing)
-                this._sqlServerFactory?.Dispose();
-
-            this._disposedValue = true;
-        }
-
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
         }
     }
 }

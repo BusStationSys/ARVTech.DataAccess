@@ -36,17 +36,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Delete(
+                connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                {
-                    connection.Rollback();
-                }
+                connection.Rollback();
 
                 throw;
             }
@@ -71,7 +68,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Get(
                         guid);
 
                     return this._mapper.Map<MatriculaDemonstrativoPagamentoEventoResponse>(
@@ -94,7 +91,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<MatriculaDemonstrativoPagamentoEventoResponse>>(
                         entity);
@@ -122,7 +119,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.GetByGuidMatriculaDemonstrativoPagamentoAndIdEvento(
+                    var entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.GetByGuidMatriculaDemonstrativoPagamentoAndIdEvento(
                         guidMatriculaDemonstrativoPagamento,
                         idEvento);
 
@@ -157,12 +154,12 @@
                 {
                     string x = string.Empty;
 
-                    //entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Update(
+                    //entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Update(
                     //    entity);
                 }
                 else
                 {
-                    entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Create(
+                    entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Create(
                         entity);
                 }
 
@@ -173,7 +170,7 @@
                 //    key,
                 //    dto.Valor.ToString("#,###,###,##0.00"));
 
-                entity = connection.RepositoriesUniPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Update(
+                entity = connection.RepositoriesPayCheck.MatriculaDemonstrativoPagamentoEventoRepository.Update(
                     entity.Guid,
                     entity);
 
@@ -184,8 +181,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

@@ -1,27 +1,24 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using ARVTech.DataAccess.Domain.Common;
-    using ARVTech.DataAccess.Domain.Entities.PayCheck;
-    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.Actions;
-    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
-    using System.Transactions;
+    using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
+    using ARVTech.DataAccess.Domain.Entities.PayCheck;
+    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
+    using Dapper;
 
     public class MatriculaRepository : BaseRepository, IMatriculaRepository
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="MatriculaRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public MatriculaRepository(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public MatriculaRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -46,10 +43,10 @@
         {
             try
             {
-                var guid = base._connection.QuerySingle<Guid>(
+                var guid = this.Connection.QuerySingle<Guid>(
                     "UspInserirMatricula",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guid);
@@ -73,13 +70,13 @@
                     throw new ArgumentNullException(
                         nameof(guid));
 
-                base._connection.Execute(
+                this.Connection.Execute(
                     "UspExcluirMatriculaPorId",
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -101,13 +98,13 @@
                     throw new ArgumentNullException(
                         nameof(guidMatricula));
 
-                base._connection.Execute(
+                this.Connection.Execute(
                     "UspExcluirMatriculaEspelhoPontoPorIdMatricula",
                     new
                     {
                         GuidMatricula = guidMatricula,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -130,7 +127,7 @@
                         nameof(guid));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var matriculaEntity = base._connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
+                var matriculaEntity = this.Connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
                     "UspObterMatriculaPorId",
                     map: (mapMatricula, mapPessoaFisica, mapPessoaJuridica) =>
                     {
@@ -144,7 +141,7 @@
                         Guid = guid,
                     },
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaEntity.FirstOrDefault();
             }
@@ -164,7 +161,7 @@
             try
             {
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var matriculasEntities = base._connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
+                var matriculasEntities = this.Connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
                     "UspObterMatriculas",
                     map: (mapMatricula, mapPessoaFisica, mapPessoaJuridica) =>
                     {
@@ -174,7 +171,7 @@
                         return mapMatricula;
                     },
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculasEntities;
             }
@@ -195,7 +192,7 @@
             try
             {
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var matriculasEntities = base._connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
+                var matriculasEntities = this.Connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
                     sql: "UspObterAniversariantesEmpresa",
                     map: (mapMatricula, mapPessoaFisica, mapPessoaJuridica) =>
                     {
@@ -209,7 +206,7 @@
                         Mes = mes,
                     },
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculasEntities;
             }
@@ -234,7 +231,7 @@
                         nameof(matricula));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var matriculaEntity = base._connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
+                var matriculaEntity = this.Connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
                     "UspObterMatriculaPorMatricula",
                     map: (mapMatricula, mapPessoaFisica, mapPessoaJuridica) =>
                     {
@@ -248,7 +245,7 @@
                         Matricula = matricula,
                     },
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaEntity.FirstOrDefault();
             }
@@ -279,7 +276,7 @@
                 };
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var matriculasEntities = base._connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
+                var matriculasEntities = this.Connection.Query<MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEntity>(
                     sql,
                     map: (mapMatricula, mapPessoaFisica, mapPessoaJuridica) =>
                     {
@@ -290,7 +287,7 @@
                     },
                     parameters,
                     splitOn: "GUID,GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculasEntities;
             }
@@ -325,11 +322,11 @@
                     Conteudo = content,
                 };
 
-                return this._connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int)>(
+                return this.Connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int)>(
                     sql,
                     parameters,
                     commandType: CommandType.StoredProcedure,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -354,11 +351,11 @@
                     "@Credenciais",
                     credenciais.AsTableValuedParameter("dbo.CredenciaisType"));
 
-                return this._connection.QueryFirstOrDefault<(int, int, int)>(
+                return this.Connection.QueryFirstOrDefault<(int, int, int)>(
                     sql,
                     parameters,
                     commandType: CommandType.StoredProcedure,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -379,10 +376,10 @@
             {
                 entity.Guid = guid;
 
-                base._connection.Execute(
+                this.Connection.Execute(
                     "UspAtualizarMatricula",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Guid);
@@ -391,12 +388,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
 
         public Task<IEnumerable<MatriculaEntity>> GetAllAsync()

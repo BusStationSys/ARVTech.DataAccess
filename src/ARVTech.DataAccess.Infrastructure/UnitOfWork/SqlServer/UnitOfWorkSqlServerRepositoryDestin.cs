@@ -1,28 +1,28 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.UnitOfWork.SqlServer
 {
     using System;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.Destin;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.Destin;
     using ARVTech.DataAccess.Infrastructure.UnitOfWork.Interfaces;
-    using Microsoft.Data.SqlClient;
 
     public class UnitOfWorkSqlServerRepositoryDestin : IUnitOfWorkRepositoryDestin
     {
+        private readonly IDbSession _dbSession;
+
         private bool _disposedValue;
 
         public IConcursoRepository ConcursoRepository { get; private set; }
 
         public IModalidadeRepository ModalidadeRepository { get; private set; }
 
-        public UnitOfWorkSqlServerRepositoryDestin(SqlConnection connection, SqlTransaction? transaction = null)
+        public UnitOfWorkSqlServerRepositoryDestin(IDbSession dbSession)
         {
-            this.ConcursoRepository = new ConcursoRepository(
-                connection,
-                transaction);
+            this._dbSession = dbSession ?? throw new ArgumentNullException(nameof(dbSession));
 
-            this.ModalidadeRepository = new ModalidadeRepository(
-                connection,
-                transaction);
+            this.ConcursoRepository = new ConcursoRepository(dbSession);
+
+            this.ModalidadeRepository = new ModalidadeRepository(dbSession);
         }
 
         protected virtual void Dispose(bool disposing)

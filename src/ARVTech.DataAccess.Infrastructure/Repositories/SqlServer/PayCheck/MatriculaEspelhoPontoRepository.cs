@@ -1,26 +1,24 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using ARVTech.DataAccess.Domain.Common;
-    using ARVTech.DataAccess.Domain.Entities.PayCheck;
-    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
-    using System.Transactions;
+    using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
+    using ARVTech.DataAccess.Domain.Entities.PayCheck;
+    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
+    using Dapper;
 
     public class MatriculaEspelhoPontoRepository : BaseRepository, IMatriculaEspelhoPontoRepository
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="MatriculaEspelhoPontoRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public MatriculaEspelhoPontoRepository(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public MatriculaEspelhoPontoRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -60,10 +58,10 @@
         {
             try
             {
-                var guid = base._connection.QuerySingle<Guid>(
+                var guid = this.Connection.QuerySingle<Guid>(
                     sql: "UspInserirMatriculaEspelhoPonto",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guid);
@@ -86,13 +84,13 @@
                     throw new ArgumentNullException(
                         nameof(guid));
 
-                base._connection.Execute(
+                this.Connection.Execute(
                     "UspExcluirMatriculaEspelhoPontoPorId",
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -116,14 +114,14 @@
                     throw new ArgumentNullException(
                         nameof(guidMatricula));
 
-                base._connection.Execute(
+                this.Connection.Execute(
                     "UspExcluirMatriculaEspelhoPontoVinculosPorCompetenciaEIdMatricula",
                     new
                     {
                         Competencia = competencia,
                         GuidMatricula = guidMatricula,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -210,10 +208,10 @@
                     Conteudo = content,
                 };
 
-                return this._connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int, int)>(
+                return this.Connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int, int)>(
                     sql,
                     parameters,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandTimeout: ImportCommandTimeout,
                     commandType: CommandType.StoredProcedure);
             }
@@ -235,7 +233,7 @@
             {
                 entity.Guid = guid;
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     "UspAtualizarMatriculaEspelhoPonto",
                     param: new
                     {
@@ -246,7 +244,7 @@
                         IpConfirmacao = entity.IpConfirmacao,
                     },
                     commandType: CommandType.StoredProcedure,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Guid);
@@ -255,12 +253,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
 
         public Task<IEnumerable<MatriculaEspelhoPontoEntity>> GetAllAsync()
@@ -294,7 +286,7 @@
         {
             var espelhosPonto = new Dictionary<Guid, MatriculaEspelhoPontoEntity>();
 
-            this._connection.Query<MatriculaEspelhoPontoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEspelhoPontoCalculoEntity, CalculoEntity, MatriculaEspelhoPontoMarcacaoEntity, MatriculaEspelhoPontoEntity>(
+            this.Connection.Query<MatriculaEspelhoPontoEntity, MatriculaEntity, PessoaFisicaEntity, PessoaJuridicaEntity, MatriculaEspelhoPontoCalculoEntity, CalculoEntity, MatriculaEspelhoPontoMarcacaoEntity, MatriculaEspelhoPontoEntity>(
                 procedure,
                 map: (mapEspelhoPonto, mapMatricula, mapPessoaFisica, mapPessoaJuridica, mapEspelhoPontoCalculo, mapCalculo, mapMarcacao) =>
                 {
@@ -335,7 +327,7 @@
                 },
                 param: param,
                 splitOn: "GUID,GUID,GUID,GUID,ID,GUID",
-                transaction: this._transaction,
+                transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
 
             return espelhosPonto.Values;

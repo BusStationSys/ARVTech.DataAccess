@@ -5,13 +5,13 @@
     using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer;
     using ARVTech.Shared;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class MatriculaDemonstrativoPagamentoTotalizadorRepository : BaseRepository, IMatriculaDemonstrativoPagamentoTotalizadorRepository
     {
@@ -22,10 +22,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="MatriculaDemonstrativoPagamentoTotalizadorRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public MatriculaDemonstrativoPagamentoTotalizadorRepository(SqlConnection connection, SqlTransaction? transaction = null)
-            : base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public MatriculaDemonstrativoPagamentoTotalizadorRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -63,14 +62,14 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoTotalizadores,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var guid = base._connection.QuerySingle<Guid>(
+                var guid = this.Connection.QuerySingle<Guid>(
                     sql: cmdText,
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guid);
@@ -96,17 +95,17 @@
                 cmdText = string.Format(
                     CultureInfo.InvariantCulture,
                     cmdText,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoTotalizadores,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     cmdText,
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -140,14 +139,14 @@
                     cmdText,
                     this.ColumnsMatriculasDemonstrativoPagamentoTotalizadores,
                     this.ColumnsMatriculasDemonstrativoPagamento,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoTotalizadores,
                     Constants.TableAliasMatriculasDemonstrativosPagamentoTotalizadores,
                     Constants.TableNameMatriculasDemonstrativosPagamento,
                     Constants.TableAliasMatriculasDemonstrativosPagamento,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var matriculaDemonstrativoPagamentoTotalizadorEntity = base._connection.Query<MatriculaDemonstrativoPagamentoTotalizadorEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoTotalizadorEntity>(
+                var matriculaDemonstrativoPagamentoTotalizadorEntity = this.Connection.Query<MatriculaDemonstrativoPagamentoTotalizadorEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoTotalizadorEntity>(
                     cmdText,
                     map: (mapMatriculaDemonstrativoTotalizadorPagamento, mapMatriculaDemonstrativoPagamento) =>
                     {
@@ -160,7 +159,7 @@
                         Guid = guid,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaDemonstrativoPagamentoTotalizadorEntity.FirstOrDefault();
             }
@@ -190,13 +189,13 @@
                     cmdText,
                     this.ColumnsMatriculasDemonstrativoPagamentoTotalizadores,
                     this.ColumnsMatriculasDemonstrativoPagamento,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoTotalizadores,
                     Constants.TableAliasMatriculasDemonstrativosPagamentoTotalizadores,
                     Constants.TableNameMatriculasDemonstrativosPagamento,
                     Constants.TableAliasMatriculasDemonstrativosPagamento);
 
-                var matriculasDemonstrativoPagamentoTotalizadoresEntities = base._connection.Query<MatriculaDemonstrativoPagamentoTotalizadorEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoTotalizadorEntity>(
+                var matriculasDemonstrativoPagamentoTotalizadoresEntities = this.Connection.Query<MatriculaDemonstrativoPagamentoTotalizadorEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoTotalizadorEntity>(
                     cmdText,
                     map: (mapMatriculaDemonstrativoPagamentoTotalizador, mapMatriculaDemonstrativoPagamento) =>
                     {
@@ -205,7 +204,7 @@
                         return mapMatriculaDemonstrativoPagamentoTotalizador;
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculasDemonstrativoPagamentoTotalizadoresEntities;
             }
@@ -263,14 +262,14 @@
                     cmdText,
                     this.ColumnsMatriculasDemonstrativoPagamentoTotalizadores,
                     this.ColumnsMatriculasDemonstrativoPagamento,
-                    base._connection.Database,
+                    this.Connection.Database,
                     Constants.TableNameMatriculasDemonstrativosPagamentoTotalizadores,
                     Constants.TableAliasMatriculasDemonstrativosPagamentoTotalizadores,
                     Constants.TableNameMatriculasDemonstrativosPagamento,
                     Constants.TableAliasMatriculasDemonstrativosPagamento,
-                    base.ParameterSymbol);
+                    this.ParameterSymbol);
 
-                var matriculaDemonstrativoPagamentoTotalizadorEntity = base._connection.Query<MatriculaDemonstrativoPagamentoTotalizadorEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoTotalizadorEntity>(
+                var matriculaDemonstrativoPagamentoTotalizadorEntity = this.Connection.Query<MatriculaDemonstrativoPagamentoTotalizadorEntity, MatriculaDemonstrativoPagamentoEntity, MatriculaDemonstrativoPagamentoTotalizadorEntity>(
                     cmdText,
                     map: (mapMatriculaDemonstrativoTotalizadorPagamento, mapMatriculaDemonstrativoPagamento) =>
                     {
@@ -284,7 +283,7 @@
                         IdTotalizador = idTotalizador,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculaDemonstrativoPagamentoTotalizadorEntity.FirstOrDefault();
             }
@@ -292,11 +291,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
         }
 
         /// <summary>

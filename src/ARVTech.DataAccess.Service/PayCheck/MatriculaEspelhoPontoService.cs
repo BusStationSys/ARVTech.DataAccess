@@ -36,17 +36,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.Delete(
+                connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                {
-                    connection.Rollback();
-                }
+                connection.Rollback();
 
                 throw;
             }
@@ -76,7 +73,7 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.DeleteCalculosAndMarcacoesByCompetenciaAndGuidMatricula(
+                connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.DeleteCalculosAndMarcacoesByCompetenciaAndGuidMatricula(
                     competencia,
                     guidMatricula);
 
@@ -84,8 +81,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -105,7 +101,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<MatriculaEspelhoPontoResponse>>(
                         entity);
@@ -132,7 +128,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.Get(
                         guid);
 
                     return this._mapper.Map<MatriculaEspelhoPontoResponse>(
@@ -166,7 +162,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.Get(
                         competencia,
                         matricula);
 
@@ -190,7 +186,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.GetByGuidColaborador(
+                    var entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.GetByGuidColaborador(
                         guidColaborador);
 
                     return this._mapper.Map<IEnumerable<MatriculaEspelhoPontoResponse>>(
@@ -215,7 +211,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos, quantidadeRegistrosRejeitados) = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.ImportFileEspelhosPonto(
+                    var (dataInicio, dataFim, quantidadeRegistrosAtualizados, quantidadeRegistrosInalterados, quantidadeRegistrosInseridos, quantidadeRegistrosRejeitados) = connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.ImportFileEspelhosPonto(
                         cnpj,
                         content);
 
@@ -265,7 +261,7 @@
                     entity = this._mapper.Map<MatriculaEspelhoPontoEntity>(
                         updateRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.Update(
+                    entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.Update(
                         entity.Guid,
                         entity);
                 }
@@ -274,7 +270,7 @@
                     entity = this._mapper.Map<MatriculaEspelhoPontoEntity>(
                         createRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.MatriculaEspelhoPontoRepository.Create(
+                    entity = connection.RepositoriesPayCheck.MatriculaEspelhoPontoRepository.Create(
                         entity);
                 }
 
@@ -285,8 +281,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

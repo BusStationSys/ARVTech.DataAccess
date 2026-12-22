@@ -7,12 +7,12 @@
     using System.Threading.Tasks;
     using ARVTech.DataAccess.CQRS.Commands;
     using ARVTech.DataAccess.CQRS.Queries;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class EventoRepository : BaseRepository, IEventoRepository
     {
@@ -23,10 +23,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="EventoRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public EventoRepository(SqlConnection connection, SqlTransaction? transaction = null)
-            : base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public EventoRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -35,7 +34,7 @@
             this._eventoCommand = new EventoCommand();
 
             this._eventoQuery = new EventoQuery(
-                connection);
+                dbSession);
         }
 
         /// <summary>
@@ -48,10 +47,10 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._eventoCommand.CommandTextCreate(),
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Id);
@@ -71,13 +70,13 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._eventoCommand.CommandTextDelete(),
                     param: new
                     {
                         Id = id,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -96,13 +95,13 @@
         {
             try
             {
-                var eventoEntity = this._connection.Query<EventoEntity>(
+                var eventoEntity = this.Connection.Query<EventoEntity>(
                     sql: this._eventoQuery.CommandTextGetById(),
                     param: new
                     {
                         Id = id,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return eventoEntity.FirstOrDefault();
@@ -122,9 +121,9 @@
         {
             try
             {
-                var eventosEntities = this._connection.Query<EventoEntity>(
+                var eventosEntities = this.Connection.Query<EventoEntity>(
                     sql: this._eventoQuery.CommandTextGetAll(),
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return eventosEntities;
@@ -164,9 +163,9 @@
         {
             try
             {
-                return this._connection.QuerySingle<int>(
+                return this.Connection.QuerySingle<int>(
                     sql: this._eventoQuery.CommandTextGetLastId(),
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -188,10 +187,10 @@
             {
                 entity.Id = id;
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._eventoCommand.CommandTextUpdate(),
                     param: entity,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return this.Get(
@@ -201,14 +200,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-                this._eventoQuery.Dispose();
-
-            base.Dispose(disposing);
         }
     }
 }

@@ -5,17 +5,11 @@
 
     public interface IUnitOfWorkAdapter : IDisposable
     {
-        // IUnitOfWorkRepositoryEquHos RepositoriesEquHos { get; }
-
         IUnitOfWorkRepositoryDestin RepositoriesDestin { get; }
 
-        IUnitOfWorkRepositoryUniPayCheck RepositoriesUniPayCheck { get; }
+        IUnitOfWorkRepositoryPayCheck RepositoriesPayCheck { get; }
 
-        IDbConnection Connection { get; }
-
-        IDbTransaction Transaction { get; }
-
-        string ConnectionString { get; }
+        bool HasActiveTransaction { get; }
 
         void BeginTransaction();
 

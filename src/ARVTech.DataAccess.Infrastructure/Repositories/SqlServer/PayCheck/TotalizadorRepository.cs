@@ -5,21 +5,20 @@
     using System.Linq;
     using System.Linq.Expressions;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class TotalizadorRepository : BaseRepository, ITotalizadorRepository
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="TotalizadorRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public TotalizadorRepository(SqlConnection connection, SqlTransaction transaction)
-            : base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public TotalizadorRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -36,10 +35,10 @@
         {
             try
             {
-                var id = this._connection.QuerySingle<int>(
+                var id = this.Connection.QuerySingle<int>(
                     sql: "UspInserirTotalizador",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     id);
@@ -59,13 +58,13 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     "UspExcluirTotalizadorPorId",
                     new
                     {
                         Id = id,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -93,13 +92,13 @@
         {
             try
             {
-                var totalizadorEntity = this._connection.Query<TotalizadorEntity>(
+                var totalizadorEntity = this.Connection.Query<TotalizadorEntity>(
                     "UspObterTotalizadorPorId",
                     param: new
                     {
                         Id = id,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return totalizadorEntity.FirstOrDefault();
             }
@@ -118,9 +117,9 @@
         {
             try
             {
-                var totalizadoresEntities = this._connection.Query<TotalizadorEntity>(
+                var totalizadoresEntities = this.Connection.Query<TotalizadorEntity>(
                     "UspObterTotalizadores",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return totalizadoresEntities;
             }
@@ -178,10 +177,10 @@
             {
                 entity.Id = id;
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     "UspAtualizarTotalizador",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Id);
@@ -190,12 +189,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
     }
 }

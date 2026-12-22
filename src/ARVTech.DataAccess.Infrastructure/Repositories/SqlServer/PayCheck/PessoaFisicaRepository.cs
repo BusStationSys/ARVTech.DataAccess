@@ -1,25 +1,25 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Linq.Expressions;
-    using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using Dapper;
     using Microsoft.Data.SqlClient;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Linq.Expressions;
+    using System.Threading.Tasks;
 
     public class PessoaFisicaRepository : BaseRepository, IPessoaFisicaRepository
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="PessoaFisicaRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public PessoaFisicaRepository(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public PessoaFisicaRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -43,16 +43,16 @@
                 entity.Guid = Guid.NewGuid();
 
                 //  Primeiramente, insere o registro na tabela "PESSOAS".
-                entity.GuidPessoa = base._connection.QuerySingle<Guid>(
+                entity.GuidPessoa = this.Connection.QuerySingle<Guid>(
                     sql: "UspInserirPessoa",
                     param: entity.Pessoa,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 //  Insere o registro na tabela "PESSOAS_FISICAS".
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspInserirPessoaFisica",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Guid);
@@ -77,13 +77,13 @@
                         nameof(
                             guid));
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspExcluirPessoaFisicaPorId",
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -107,7 +107,7 @@
                             guid));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaFisica = this._connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
+                var pessoaFisica = this.Connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
                     sql: "UspObterPessoaFisicaPorId",
                     map: (mapPessoaFisica, mapPessoa) =>
                     {
@@ -120,7 +120,7 @@
                         Guid = guid,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return pessoaFisica.FirstOrDefault();
             }
@@ -140,7 +140,7 @@
             try
             {
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoasFisicas = this._connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
+                var pessoasFisicas = this.Connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
                     sql: "UspObterPessoasFisicas",
                     map: (mapPessoaFisica, mapPessoa) =>
                     {
@@ -149,7 +149,7 @@
                         return mapPessoaFisica;
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return pessoasFisicas;
             }
@@ -171,7 +171,7 @@
             try
             {
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoasFisicas = this._connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
+                var pessoasFisicas = this.Connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
                     sql: "UspObterAniversariantes",
                     map: (mapPessoaFisica, mapPessoa) =>
                     {
@@ -185,7 +185,7 @@
                         PeriodoFinal = periodoFinalString,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return pessoasFisicas;
             }
@@ -213,7 +213,7 @@
                             cpf));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaFisica = this._connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
+                var pessoaFisica = this.Connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
                     sql: "UspObterPessoaFisicaPorCpf",
                     map: (mapPessoaFisica, mapPessoa) =>
                     {
@@ -226,7 +226,7 @@
                         Cpf = cpf,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return pessoaFisica.FirstOrDefault();
             }
@@ -253,7 +253,7 @@
                             nome));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaFisica = this._connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
+                var pessoaFisica = this.Connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
                     sql: "UspObterPessoaFisicaPorNome",
                     map: (mapPessoaFisica, mapPessoa) =>
                     {
@@ -266,7 +266,7 @@
                         Nome = nome,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return pessoaFisica.FirstOrDefault();
             }
@@ -308,7 +308,7 @@
                             ufCtps));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaFisica = this._connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
+                var pessoaFisica = this.Connection.Query<PessoaFisicaEntity, PessoaEntity, PessoaFisicaEntity>(
                     sql: "UspObterPessoaFisicaPorNomeNumeroCtpsSerieCtpsEUfCtps",
                     map: (mapPessoaFisica, mapPessoa) =>
                     {
@@ -324,7 +324,7 @@
                         UfCtps = ufCtps,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return pessoaFisica.FirstOrDefault();
             }
@@ -365,16 +365,16 @@
                 entity.Pessoa.Guid = entity.GuidPessoa;
 
                 //  Primeiramente, atualiza o registro na tabela "PESSOAS".
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspAtualizarPessoa",
                     param: entity.Pessoa,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 //  Por último, insere o registro na tabela "PESSOAS_FISICAS".
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspAtualizarPessoaFisica",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Guid);
@@ -383,12 +383,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
 
         public IEnumerable<PessoaFisicaEntity> GetMany(Expression<Func<PessoaFisicaEntity, bool>> filter = null, Func<IQueryable<PessoaFisicaEntity>, IOrderedQueryable<PessoaFisicaEntity>> orderBy = null, int? top = null, int? skip = null, params string[] includeProperties)

@@ -1,5 +1,6 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
@@ -10,17 +11,16 @@
     using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
-    using System.Transactions;
 
     public class PessoaJuridicaRepository : BaseRepository, IPessoaJuridicaRepository
     {
         /// <summary>
-        /// 
+        /// Initializes a new instance of the <see cref="PessoaJuridicaRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public PessoaJuridicaRepository(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public PessoaJuridicaRepository(IDbSession dbSession) :
+            base(dbSession)
+
         {
             this.MapAttributeToField(
                 typeof(
@@ -47,17 +47,17 @@
                 entity.Guid = Guid.NewGuid();
 
                 //  Primeiramente, insere o registro na tabela "PESSOAS".
-                entity.GuidPessoa = base._connection.QuerySingle<Guid>(
+                entity.GuidPessoa = this.Connection.QuerySingle<Guid>(
                     sql: "UspInserirPessoa",
                     param: entity.Pessoa,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 //  Insere o registro na tabela "PESSOAS_JURIDICAS".
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspInserirPessoaJuridica",
                     param: entity,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return this.Get(
@@ -83,13 +83,13 @@
                         nameof(
                             guid));
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspExcluirPessoaJuridicaPorId",
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -114,7 +114,7 @@
                             guid));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaJuridicaEntity = this._connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                var pessoaJuridicaEntity = this.Connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorId",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -128,7 +128,7 @@
                         Guid = guid,
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoaJuridicaEntity.FirstOrDefault();
@@ -153,7 +153,7 @@
                 if (id == Guid.Empty)
                     throw new ArgumentNullException(nameof(id));
 
-                var pessoaJuridicaEntity = await this._connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                var pessoaJuridicaEntity = await this.Connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorId",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -167,7 +167,7 @@
                         Guid = id,
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoaJuridicaEntity.FirstOrDefault();
@@ -188,7 +188,7 @@
             try
             {
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                return this._connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                return this.Connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoasJuridicas",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -198,7 +198,7 @@
                         return mapPessoaJuridica;
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -216,7 +216,7 @@
         {
             try
             {
-                return await this._connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                return await this.Connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoasJuridicas",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -226,7 +226,7 @@
                         return mapPessoaJuridica;
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -252,7 +252,7 @@
                             cnpj));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaJuridicaEntity = this._connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                var pessoaJuridicaEntity = this.Connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorCnpj",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -266,7 +266,7 @@
                         Cnpj = cnpj,
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoaJuridicaEntity.FirstOrDefault();
@@ -291,7 +291,7 @@
                 if (string.IsNullOrEmpty(cnpj))
                     throw new ArgumentNullException(nameof(cnpj));
 
-                var pessoaJuridicaEntity = await this._connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                var pessoaJuridicaEntity = await this.Connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorCnpj",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -305,7 +305,7 @@
                         Cnpj = cnpj,
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoaJuridicaEntity.FirstOrDefault();
@@ -333,7 +333,7 @@
                             razaoSocial));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaJuridicaEntity = this._connection.Query<PessoaJuridicaEntity, PessoaEntity, PessoaJuridicaEntity>(
+                var pessoaJuridicaEntity = this.Connection.Query<PessoaJuridicaEntity, PessoaEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorRazaoSocial",
                     map: (mapPessoaJuridica, mapPessoa) =>
                     {
@@ -346,7 +346,7 @@
                         RazaoSocial = razaoSocial,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoaJuridicaEntity.FirstOrDefault();
@@ -373,7 +373,7 @@
                     throw new ArgumentNullException(
                         nameof(razaoSocial));
 
-                var pessoasJuridicasEntities = await this._connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                var pessoasJuridicasEntities = await this.Connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorRazaoSocial",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -387,7 +387,7 @@
                         RazaoSocial = razaoSocial,
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoasJuridicasEntities.FirstOrDefault();
@@ -418,7 +418,7 @@
                             cnpj));
 
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var pessoaJuridicaEntity = this._connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                var pessoaJuridicaEntity = this.Connection.Query<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorRazaoSocialECnpj",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -433,7 +433,7 @@
                         Cnpj = cnpj,
                     },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoaJuridicaEntity.FirstOrDefault();
@@ -461,7 +461,7 @@
                 else if (string.IsNullOrEmpty(cnpj))
                     throw new ArgumentNullException(nameof(cnpj));
 
-                var pessoasJuridicasEntities = await this._connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
+                var pessoasJuridicasEntities = await this.Connection.QueryAsync<PessoaJuridicaEntity, PessoaEntity, UnidadeNegocioEntity, PessoaJuridicaEntity>(
                     sql: "UspObterPessoaJuridicaPorRazaoSocialECnpj",
                     map: (mapPessoaJuridica, mapPessoa, mapUnidadeNegocio) =>
                     {
@@ -472,7 +472,7 @@
                     },
                     param: new { RazaoSocial = razaoSocial, Cnpj = cnpj },
                     splitOn: "GUID,GUID,ID",
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return pessoasJuridicasEntities.FirstOrDefault();
@@ -501,13 +501,13 @@
             {
                 string sql = "UspImportarArquivoEmpregadores";
 
-                return this._connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int)>(
+                return this.Connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int)>(
                     sql,
                     param: new
                     {
                         Conteudo = content,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandTimeout: ImportCommandTimeout,
                     commandType: CommandType.StoredProcedure);
             }
@@ -551,17 +551,17 @@
                 entity.Pessoa.Guid = entity.GuidPessoa;
 
                 //  Primeiramente, atualiza o registro na tabela "PESSOAS".
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspAtualizarPessoa",
                     param: entity.Pessoa,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 //  Por último, atualiza o registro na tabela "PESSOAS_JURIDICAS".
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspAtualizarPessoaJuridica",
                     param: entity,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return this.Get(
@@ -573,11 +573,6 @@
             }
         }
 
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
-        }
         public PagedResult<PessoaJuridicaEntity> GetAllPaged(int pageNumber, int pageSize)
         {
             throw new NotImplementedException();

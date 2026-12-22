@@ -29,7 +29,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.EventoRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.EventoRepository.Get(
                         id);
 
                     return this._mapper.Map<EventoResponse>(entity);
@@ -53,15 +53,14 @@
             {
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.EventoRepository.Delete(
+                connection.RepositoriesPayCheck.EventoRepository.Delete(
                     id);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -88,24 +87,24 @@
 
                 if (dto.Id.HasValue)
                 {
-                    var existingEntity = connection.RepositoriesUniPayCheck.EventoRepository.Get(
+                    var existingEntity = connection.RepositoriesPayCheck.EventoRepository.Get(
                         dto.Id.Value);
 
                     entity = this._mapper.Map<EventoEntity>(
                         existingEntity);
 
-                    entity = connection.RepositoriesUniPayCheck.EventoRepository.Update(
+                    entity = connection.RepositoriesPayCheck.EventoRepository.Update(
                         entity.Id,
                         entity);
                 }
                 else
                 {
-                    dto.Id = connection.RepositoriesUniPayCheck.EventoRepository.GetLastId();
+                    dto.Id = connection.RepositoriesPayCheck.EventoRepository.GetLastId();
 
                     entity = this._mapper.Map<EventoEntity>(
                         dto);
 
-                    entity = connection.RepositoriesUniPayCheck.EventoRepository.Create(
+                    entity = connection.RepositoriesPayCheck.EventoRepository.Create(
                         entity);
                 }
 
@@ -116,8 +115,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

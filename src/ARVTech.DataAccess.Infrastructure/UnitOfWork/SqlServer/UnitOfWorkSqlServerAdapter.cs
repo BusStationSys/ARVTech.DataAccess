@@ -2,285 +2,211 @@
 {
     using System;
     using System.Data;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Infrastructure.UnitOfWork.Interfaces;
     using Microsoft.Data.SqlClient;
     using Microsoft.Extensions.Configuration;
 
-    public class UnitOfWorkSqlServerAdapter : IUnitOfWorkAdapter
+    /// <summary>
+    /// Unidade de trabalho para SQL Server: dona da conexão e da transação.
+    /// </summary>
+    /// <remarks>
+    /// Não é thread-safe: cada operação de serviço cria a sua instância com <c>IUnitOfWork.Create()</c>.
+    /// </remarks>
+    public sealed class UnitOfWorkSqlServerAdapter : IUnitOfWorkAdapter, IDbSession
     {
-        private bool _disposedValue; // To detect redundant calls
+        private readonly string _connectionString;
+        private readonly bool _isDestin;
 
-        private readonly SqlConnectionStringBuilder _connectionStringBuilder;
-
-        private readonly int? _connectionTimeout;
-
-        private readonly string _applicationName;
-
-        private readonly string _userId = "sa";
-
-        private readonly string _password = "123456";
-
-        private readonly string _databaseName;
-
-        private readonly string _serverName;
-
-        private readonly bool _trustServerCertificate;
-        private SqlConnection _connection;
-
+        private SqlConnection? _connection;
         private SqlTransaction? _transaction;
 
-        public IDbConnection Connection
+        private UnitOfWorkSqlServerRepositoryDestin? _repositoriesDestin;
+        private UnitOfWorkSqlServerRepositoryPayCheck? _repositoriesPayCheck;
+
+        private bool _disposed;
+
+        public UnitOfWorkSqlServerAdapter(IConfiguration configuration, int? connectionTimeout = null, string applicationName = "")
         {
-            get
-            {
-                return this._connection;
-            }
-        }
+            ArgumentNullException.ThrowIfNull(configuration);
 
-        public IDbTransaction Transaction
-        {
-            get
-            {
-                return this._transaction;
-            }
-        }
-
-        public string ConnectionString
-        {
-            get
-            {
-                return this._connectionStringBuilder.ConnectionString;
-            }
-        }
-
-        public IUnitOfWorkRepositoryUniPayCheck RepositoriesUniPayCheck { get; private set; }
-
-        public IUnitOfWorkRepositoryDestin RepositoriesDestin { get; private set; }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="UnitOfWorkSqlServerAdapter"/> class.
-        /// </summary>
-        /// <param name="configuration"></param>
-        /// <param name="connectionTimeout"></param>
-        /// <param name="applicationName"></param>
-        public UnitOfWorkSqlServerAdapter(IConfiguration configuration, int? connectionTimeout = null, string applicationName = "", bool trustServerCertificate = true)
-        {
-            this._databaseName = configuration.GetValue<string>("DataAccess:SqlServer:DatabaseName");
-            this._serverName = configuration.GetValue<string>("DataAccess:SqlServer:ServerName");
-
-            if (this._serverName.ToLower().Contains("mssql2017.hostingzone.com.br"))
-            {
-                this._userId = "arvtech";
-                this._password = "194619BBBA75";
-            }
+            var builder = BuildConnectionString(configuration);
 
             if (connectionTimeout.HasValue)
-                this._connectionTimeout = connectionTimeout.Value;
+                builder.ConnectTimeout = connectionTimeout.Value;
 
-            this._applicationName = applicationName;
+            if (!string.IsNullOrWhiteSpace(applicationName))
+                builder.ApplicationName = applicationName;
 
-            this._trustServerCertificate = trustServerCertificate;
+            this._connectionString = builder.ConnectionString;
+            this._isDestin = builder.InitialCatalog.Contains("DESTIN", StringComparison.OrdinalIgnoreCase);
+        }
 
-            this._connectionStringBuilder = new SqlConnectionStringBuilder
+        #region IDbSession (usado pelos repositórios e pelas queries)
+
+        SqlConnection IDbSession.Connection => this.GetOpenConnection();
+
+        SqlTransaction? IDbSession.Transaction => this._transaction;
+
+        #endregion
+
+        public bool HasActiveTransaction => this._transaction is not null;
+
+        public IUnitOfWorkRepositoryDestin RepositoriesDestin
+        {
+            get
             {
-                DataSource = this._serverName,
-                InitialCatalog = this._databaseName,
-                UserID = this._userId,
-                Password = this._password,
-                TrustServerCertificate = this._trustServerCertificate,
-                //Enlist = true,
-                //MaxPoolSize = 100,
-                //MinPoolSize = 0,
-                //Pooling = true,
-                //ApplicationName = string.IsNullOrEmpty(this._applicationName) ?
-                //    "." : // valor neutro exigido pelo builder
-                //    this._applicationName,
-            };
+                this.ThrowIfDisposed();
 
-            if (this._connectionTimeout.HasValue)
-                this._connectionStringBuilder.ConnectTimeout = this._connectionTimeout.Value;
+                if (!this._isDestin)
+                    throw new InvalidOperationException("A conexão configurada não aponta para o banco Destin. Use RepositoriesUniPayCheck.");
 
-            if (!string.IsNullOrEmpty(
-                this._applicationName))
-                this._connectionStringBuilder.ApplicationName = this._applicationName;
+                return this._repositoriesDestin ??= new UnitOfWorkSqlServerRepositoryDestin(this);
+            }
+        }
 
-            ////  Remove ApplicationName da string se não foi informado.
-            //if (string.IsNullOrEmpty(this._applicationName))
-            //    this._connectionStringBuilder.Remove("Application Name");
+        public IUnitOfWorkRepositoryPayCheck RepositoriesPayCheck
+        {
+            get
+            {
+                this.ThrowIfDisposed();
 
-            if (this._databaseName.Contains("DESTIN", StringComparison.OrdinalIgnoreCase))
-                this.RepositoriesDestin = new UnitOfWorkSqlServerRepositoryDestin(this.GetConnection());
-            else
-                this.RepositoriesUniPayCheck = new UnitOfWorkSqlServerRepositoryUniPayCheck(this.GetConnection());
+                if (this._isDestin)
+                    throw new InvalidOperationException("A conexão configurada aponta para o banco Destin. Use RepositoriesDestin.");
+
+                return this._repositoriesPayCheck ??= new UnitOfWorkSqlServerRepositoryPayCheck(this);
+            }
         }
 
         public void BeginTransaction()
         {
+            this.ThrowIfDisposed();
+
             if (this._transaction is not null)
                 throw new InvalidOperationException("Já existe uma transação ativa. Realize o Commit ou Rollback antes de iniciar uma nova.");
 
-            // Descarta ANTES de obter/recriar a conexão.
-            this.RepositoriesDestin?.Dispose();
-            this.RepositoriesDestin = null;
-
-            this.RepositoriesUniPayCheck?.Dispose();
-            this.RepositoriesUniPayCheck = null;
-
-            this.GetConnection();   // Recria a propriedade Connection se descartada.
-
-            var transaction = default(SqlTransaction?);
-
-            try
-            {
-                transaction = this._connection.BeginTransaction();
-
-                if (this._databaseName.Contains("DESTIN", StringComparison.OrdinalIgnoreCase))
-                    this.RepositoriesDestin = new UnitOfWorkSqlServerRepositoryDestin(this._connection,
-                        transaction);
-                else
-                    this.RepositoriesUniPayCheck = new UnitOfWorkSqlServerRepositoryUniPayCheck(this._connection,
-                        transaction);
-
-                this._transaction = transaction;    // Atribui transaction local à propriedade no momento que tudo estiver OK.
-            }
-            catch
-            {
-                // Tenta reverter a transação, mas não deixa uma falha secundária (por exemplo, conexão já quebrada),
-                // mascarar a exceção original.
-                try
-                {
-                    //  Garante que a transação aberta no banco seja revertida/descartada mesmo
-                    //  que a criação do repositório tenha falhado.
-                    transaction?.Rollback();
-                }
-                catch
-                {
-                    //  Ignorado intencionalmente: a falha original já está sendo tratada.
-                    //  Se o rollback falhar (por exemplo, conexão perdida),
-                    //  não há nada a fazer além de garantir a liberação do objeto de transação abaixo.
-                }
-                finally
-                {
-                    transaction?.Dispose();
-                }
-
-                this._transaction = null;
-
-                throw;  // relança para o chamador saber que BeginTransaction falhou.
-            }
+            this._transaction = this.GetOpenConnection().BeginTransaction();
         }
 
         public void CommitTransaction()
         {
+            this.ThrowIfDisposed();
+
             if (this._transaction is null)
                 throw new InvalidOperationException("Nenhuma transação ativa para commitar.");
 
-            this._transaction.Commit();
-
-            this._transaction.Dispose();
-            this._transaction = null;
-
-            //  Recria repos sem transação para que continuem utilizáveis
-            if (this._databaseName.Contains("DESTIN", StringComparison.OrdinalIgnoreCase))
+            try
             {
-                this.RepositoriesDestin?.Dispose();
-
-                this.RepositoriesDestin = new UnitOfWorkSqlServerRepositoryDestin(
-                    this._connection);
+                this._transaction.Commit();
             }
-            else
+            catch
             {
-                this.RepositoriesUniPayCheck?.Dispose();
+                //  O Commit falhou: desfaz o que ainda for possível e relança o erro original.
+                this.TryRollback();
 
-                this.RepositoriesUniPayCheck = new UnitOfWorkSqlServerRepositoryUniPayCheck(
-                    this._connection);
+                throw;
+            }
+            finally
+            {
+                this.ReleaseTransaction();
             }
         }
 
         public void Rollback()
         {
+            //  Idempotente: pode ser chamado no catch do serviço sem verificar antes se há transação.
             if (this._transaction is null)
-                throw new InvalidOperationException("Nenhuma transação ativa para rollback.");
+                return;
 
             try
             {
-                this._transaction.Rollback();
-            }
-            catch (Exception exception) when (exception is InvalidOperationException or SqlException)
-            {
-                //  A conexão caiu ou o servidor não respondeu. Fechar a conexão também desfaz a transação,
-                //  e não lançar aqui preserva o erro que levou ao Rollback.
-                this._connection.Close();
+                this.TryRollback();
             }
             finally
             {
-                this._transaction.Dispose();
-                this._transaction = null;
-            }
-
-            //  Recria repos sem transação para que continuem utilizáveis
-            if (this._databaseName.Contains("DESTIN", StringComparison.OrdinalIgnoreCase))
-            {
-                this.RepositoriesDestin?.Dispose();
-
-                this.RepositoriesDestin = new UnitOfWorkSqlServerRepositoryDestin(
-                    this._connection);
-            }
-            else
-            {
-                this.RepositoriesUniPayCheck?.Dispose();
-
-                this.RepositoriesUniPayCheck = new UnitOfWorkSqlServerRepositoryUniPayCheck(
-                    this._connection);
-            }
-        }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            if (!this._disposedValue)
-            {
-                if (disposing)
-                {
-                    this.RepositoriesDestin?.Dispose();         //  Dispõe os repositórios (limpam referências internas).
-                    this.RepositoriesDestin = null;
-
-                    this.RepositoriesUniPayCheck?.Dispose();    //  Dispõe os repositórios (limpam referências internas).
-                    this.RepositoriesUniPayCheck = null;
-
-                    this._transaction?.Dispose();               //  Dispõe a transaction(UoW é proprietário).
-                    this._transaction = null;
-
-                    this._connection?.Dispose();                // Close() já é chamado internamente.
-                    this._connection = null;
-                }
-
-                this._disposedValue = true;
+                this.ReleaseTransaction();
             }
         }
 
         public void Dispose()
         {
-            this.Dispose(true);
-            GC.SuppressFinalize(this);
+            if (this._disposed)
+                return;
+
+            //  Transação ainda aberta significa que não houve Commit: reverte explicitamente.
+            if (this._transaction is not null)
+            {
+                this.TryRollback();
+                this.ReleaseTransaction();
+            }
+
+            this._repositoriesDestin = null;
+            this._repositoriesPayCheck = null;
+
+            this._connection?.Dispose();    //  Close() é chamado internamente.
+            this._connection = null;
+
+            this._disposed = true;
         }
 
-        private SqlConnection GetConnection()
+        private static SqlConnectionStringBuilder BuildConnectionString(IConfiguration configuration)
         {
+            //  ConnectionStrings:SqlServer — User Secrets em desenvolvimento ou a variável
+            //  de ambiente ConnectionStrings__SqlServer no servidor. Nunca no appsettings.json.
+            var connectionString = configuration.GetConnectionString("SqlServer");
+
+            if (string.IsNullOrWhiteSpace(connectionString))
+                throw new InvalidOperationException("Configuração obrigatória ausente: ConnectionStrings:SqlServer.");
+
+            return new SqlConnectionStringBuilder(connectionString);
+        }
+
+        private SqlConnection GetOpenConnection()
+        {
+            this.ThrowIfDisposed();
+
+            if (this._connection is not null &&
+                this._connection.State != ConnectionState.Open &&
+                this._transaction is not null)
+                //  Reabrir aqui criaria uma conexão nova, fora da transação em andamento.
+                throw new InvalidOperationException("A conexão com o banco foi perdida durante a transação.");
+
             if (this._connection is null ||
-                string.IsNullOrEmpty(
-                    this._connection.ConnectionString) ||
                 this._connection.State == ConnectionState.Broken)
             {
                 this._connection?.Dispose();
-
-                this._connection = new SqlConnection(
-                    this._connectionStringBuilder.ConnectionString);
+                this._connection = new SqlConnection(this._connectionString);
             }
 
-            if (this._connection.State != ConnectionState.Open)
+            if (this._connection.State == ConnectionState.Closed)
                 this._connection.Open();
 
             return this._connection;
+        }
+
+        private void TryRollback()
+        {
+            try
+            {
+                this._transaction?.Rollback();
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or SqlException)
+            {
+                //  A conexão caiu ou o servidor já encerrou a transação. Fechar a conexão garante que nada
+                //  fique pendente no banco, e não relançar preserva o erro que levou ao Rollback.
+                this._connection?.Close();
+            }
+        }
+
+        private void ReleaseTransaction()
+        {
+            this._transaction?.Dispose();
+            this._transaction = null;
+        }
+
+        private void ThrowIfDisposed()
+        {
+            ObjectDisposedException.ThrowIf(this._disposed, this);
         }
     }
 }

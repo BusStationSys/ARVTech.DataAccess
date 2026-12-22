@@ -38,15 +38,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.PessoaFisicaRepository.Delete(
+                connection.RepositoriesPayCheck.PessoaFisicaRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -71,7 +70,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.Get(
                         guid);
 
                     return this._mapper.Map<PessoaFisicaResponse?>(
@@ -94,7 +93,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<PessoaFisicaResponse>>(
                         entity);
@@ -118,7 +117,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.GetAniversariantes(
+                    var entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.GetAniversariantes(
                         periodoInicialString,
                         periodoFinalString);
 
@@ -148,7 +147,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.GetByCpf(
+                    var entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.GetByCpf(
                         cpf);
 
                     return this._mapper.Map<PessoaFisicaResponse?>(
@@ -177,7 +176,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.GetByNome(
+                    var entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.GetByNome(
                         nome);
 
                     return this._mapper.Map<PessoaFisicaResponse>(
@@ -221,7 +220,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.GetByNomeNumeroCtpsSerieCtpsAndUfCtps(
+                    var entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.GetByNomeNumeroCtpsSerieCtpsAndUfCtps(
                         nome,
                         numeroCtps,
                         serieCtps,
@@ -266,7 +265,7 @@
                     entity = this._mapper.Map<PessoaFisicaEntity>(
                         updateRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.Update(
+                    entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.Update(
                         entity.Guid,
                         entity);
                 }
@@ -275,7 +274,7 @@
                     entity = this._mapper.Map<PessoaFisicaEntity>(
                         createRequest);
 
-                    entity = connection.RepositoriesUniPayCheck.PessoaFisicaRepository.Create(
+                    entity = connection.RepositoriesPayCheck.PessoaFisicaRepository.Create(
                         entity);
                 }
 
@@ -286,8 +285,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

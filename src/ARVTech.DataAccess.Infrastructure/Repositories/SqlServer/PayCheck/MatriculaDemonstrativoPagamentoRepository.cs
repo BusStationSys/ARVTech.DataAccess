@@ -6,22 +6,21 @@
     using System.Linq;
     using System.Linq.Expressions;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using ARVTech.Shared.Enums;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class MatriculaDemonstrativoPagamentoRepository : BaseRepository, IMatriculaDemonstrativoPagamentoRepository
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="MatriculaRepository"/> class.
+        /// Initializes a new instance of the <see cref="MatriculaDemonstrativoPagamentoRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public MatriculaDemonstrativoPagamentoRepository(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public MatriculaDemonstrativoPagamentoRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -65,10 +64,10 @@
         {
             try
             {
-                var guid = this._connection.QuerySingle<Guid>(
+                var guid = this.Connection.QuerySingle<Guid>(
                     sql: "UspInserirMatriculaDemonstrativoPagamento",
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     guid);
@@ -87,13 +86,13 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     "UspExcluirMatriculaDemonstrativoPagamentoPorId",
                     new
                     {
                         Guid = guid,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -117,14 +116,14 @@
                     throw new ArgumentNullException(
                         nameof(guidMatricula));
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspExcluirMatriculaDemonstrativoPagamentoVinculosPorCompetenciaEIdMatricula",
                     new
                     {
                         Competencia = competencia,
                         GuidMatricula = guidMatricula,
                     },
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -181,7 +180,7 @@
             try
             {
                 //  Maneira utilizada para trazer os relacionamentos 1:N.
-                var matriculasDemonstrativosPagamentoEntity = this._connection.Query<MatriculaDemonstrativoPagamentoEntity, MatriculaEntity, MatriculaDemonstrativoPagamentoEntity>(
+                var matriculasDemonstrativosPagamentoEntity = this.Connection.Query<MatriculaDemonstrativoPagamentoEntity, MatriculaEntity, MatriculaDemonstrativoPagamentoEntity>(
                     sql: "UspObterMatriculaDemonstrativoPagamentoPorCompetencia",
                     map: (mapMatriculasDemonstrativoPagamento, mapMatricula) =>
                     {
@@ -197,7 +196,7 @@
                         Competencia = competencia,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculasDemonstrativosPagamentoEntity;
             }
@@ -230,7 +229,7 @@
         {
             try
             {
-                var matriculasDemonstrativosPagamentoEntity = this._connection.Query<MatriculaDemonstrativoPagamentoEntity, MatriculaEntity, MatriculaDemonstrativoPagamentoEntity>(
+                var matriculasDemonstrativosPagamentoEntity = this.Connection.Query<MatriculaDemonstrativoPagamentoEntity, MatriculaEntity, MatriculaDemonstrativoPagamentoEntity>(
                     sql: "UspObterMatriculaDemonstrativoPagamentoPorMatricula",
                     map: (mapMatriculaDemonstrativoPagamento, mapMatricula) =>
                     {
@@ -246,7 +245,7 @@
                         Matricula = matricula,
                     },
                     splitOn: "GUID,GUID",
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return matriculasDemonstrativosPagamentoEntity;
             }
@@ -274,10 +273,10 @@
                     Competencia = competencia,
                 };
 
-                return this._connection.Query<(Guid, string, decimal, string, string, string, string)>(
+                return this.Connection.Query<(Guid, string, decimal, string, string, string, string)>(
                     sql,
                     parameters,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -304,10 +303,10 @@
                     QuantidadeMesesRetroativos = quantidadeMesesRetroativos,
                 };
 
-                return this._connection.Query<(Guid, string, decimal)>(
+                return this.Connection.Query<(Guid, string, decimal)>(
                     sql,
                     parameters,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -342,12 +341,12 @@
                     Conteudo = content,
                 };
 
-                return this._connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int, int)>(
+                return this.Connection.QueryFirstOrDefault<(DateTime, DateTime, int, int, int, int)>(
                     sql,
                     parameters,
                     commandType: CommandType.StoredProcedure,
                     commandTimeout: ImportCommandTimeout,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
             }
             catch
             {
@@ -367,7 +366,7 @@
             {
                 entity.Guid = guid;
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: "UspAtualizarMatriculaDemonstrativoPagamento",
                     param: new
                     {
@@ -378,7 +377,7 @@
                         IpConfirmacao = entity.IpConfirmacao,
                     },
                     commandType: CommandType.StoredProcedure,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Guid);
@@ -402,11 +401,6 @@
         public void DeleteMany(Expression<Func<Guid, bool>> filter)
         {
             throw new NotImplementedException();
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
         }
 
         public Task<IEnumerable<MatriculaDemonstrativoPagamentoEntity>> GetAllAsync()
@@ -442,7 +436,7 @@
             //  Maneira utilizada para trazer os relacionamentos 0:N.
             var matriculasDemonstrativosPagamentoResult = new Dictionary<Guid, MatriculaDemonstrativoPagamentoEntity>();
 
-            this._connection.Query<MatriculaDemonstrativoPagamentoEntity>(
+            this.Connection.Query<MatriculaDemonstrativoPagamentoEntity>(
                 sql: procedure,
                 new[]
                 {
@@ -531,7 +525,7 @@
                 },
                 param: param,
                 splitOn: "GUID,GUID,GUID,GUID,GUID,ID,GUID,ID",
-                transaction: this._transaction,
+                transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
 
             return matriculasDemonstrativosPagamentoResult.Values;

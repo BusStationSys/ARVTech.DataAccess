@@ -7,12 +7,12 @@
     using System.Threading.Tasks;
     using ARVTech.DataAccess.CQRS.Commands.Destin;
     using ARVTech.DataAccess.CQRS.Queries.Destin;
+    using ARVTech.DataAccess.DbFactories;
     using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.Destin;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.Destin;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer;
     using Dapper;
-    using Microsoft.Data.SqlClient;
 
     public class ModalidadeRepository : BaseRepository, IModalidadeRepository
     {
@@ -23,10 +23,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="ModalidadeRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public ModalidadeRepository(SqlConnection connection, SqlTransaction? transaction = null)
-            : base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public ModalidadeRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -35,7 +34,7 @@
             this._modalidadeCommand = new ModalidadeCommand();
 
             this._modalidadeQuery = new ModalidadeQuery(
-                connection);
+                dbSession);
         }
 
         /// <summary>
@@ -48,10 +47,10 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._modalidadeCommand.CommandTextCreate(),
                     param: entity,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Id);
@@ -71,13 +70,13 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._modalidadeCommand.CommandTextDelete(),
                     param: new
                     {
                         Id = id,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -96,13 +95,13 @@
         {
             try
             {
-                var modalidadeEntity = this._connection.Query<ModalidadeEntity>(
+                var modalidadeEntity = this.Connection.Query<ModalidadeEntity>(
                     sql: this._modalidadeQuery.CommandTextGetById(),
                     param: new
                     {
                         Id = id,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return modalidadeEntity.FirstOrDefault();
@@ -122,9 +121,9 @@
         {
             try
             {
-                var modalidadeEntities = this._connection.Query<ModalidadeEntity>(
+                var modalidadeEntities = this.Connection.Query<ModalidadeEntity>(
                     sql: this._modalidadeQuery.CommandTextGetAll(),
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return modalidadeEntities;
@@ -137,9 +136,9 @@
 
         public async Task<IEnumerable<ModalidadeEntity>> GetAllAsync()
         {
-            return await this._connection.QueryAsync<ModalidadeEntity>(
+            return await this.Connection.QueryAsync<ModalidadeEntity>(
                 sql: this._modalidadeQuery.CommandTextGetAll(),
-                transaction: this._transaction,
+                transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
         }
 
@@ -155,10 +154,10 @@
 
         public async Task<ModalidadeEntity> GetAsync(int id)
         {
-            var result = await this._connection.QueryAsync<ModalidadeEntity>(
+            var result = await this.Connection.QueryAsync<ModalidadeEntity>(
                 sql: this._modalidadeQuery.CommandTextGetById(),
                 param: new { Id = id },
-                transaction: this._transaction,
+                transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
 
             return result.FirstOrDefault();
@@ -173,9 +172,9 @@
         {
             try
             {
-                return this._connection.QuerySingle<int>(
+                return this.Connection.QuerySingle<int>(
                     sql: this._modalidadeQuery.CommandTextGetLastId(),
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -197,10 +196,10 @@
             {
                 entity.Id = id;
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._modalidadeCommand.CommandTextUpdate(),
                     param: entity,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return this.Get(
@@ -210,11 +209,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
         }
     }
 }

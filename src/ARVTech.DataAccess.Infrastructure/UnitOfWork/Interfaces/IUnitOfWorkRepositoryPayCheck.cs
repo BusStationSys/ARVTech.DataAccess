@@ -1,9 +1,8 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.UnitOfWork.Interfaces
 {
-    using System;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
 
-    public interface IUnitOfWorkRepositoryUniPayCheck : IDisposable
+    public interface IUnitOfWorkRepositoryPayCheck
     {
         IEventoRepository EventoRepository { get; }
 

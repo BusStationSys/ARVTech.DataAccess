@@ -48,7 +48,7 @@
                     throw new ArgumentNullException(nameof(password));
 
                 //  Busca usuário.
-                var entity = connection.RepositoriesUniPayCheck.UsuarioRepository.Get(
+                var entity = connection.RepositoriesPayCheck.UsuarioRepository.Get(
                     guid);
 
                 if (entity is null)
@@ -89,15 +89,14 @@
 
                 connection.BeginTransaction();
 
-                connection.RepositoriesUniPayCheck.UsuarioRepository.Delete(
+                connection.RepositoriesPayCheck.UsuarioRepository.Delete(
                     guid);
 
                 connection.CommitTransaction();
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }
@@ -122,7 +121,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.UsuarioRepository.Get(
+                    var entity = connection.RepositoriesPayCheck.UsuarioRepository.Get(
                         guid);
 
                     return this._mapper.Map<UsuarioResponse>(
@@ -145,7 +144,7 @@
             {
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.UsuarioRepository.GetAll();
+                    var entity = connection.RepositoriesPayCheck.UsuarioRepository.GetAll();
 
                     return this._mapper.Map<IEnumerable<UsuarioResponse>>(
                         entity);
@@ -176,7 +175,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.UsuarioRepository.GetNotificacoes(
+                    var entity = connection.RepositoriesPayCheck.UsuarioRepository.GetNotificacoes(
                         tipo,
                         guidUsuario,
                         guidMatriculaDemonstrativoPagamento,
@@ -207,7 +206,7 @@
 
                 using (var connection = this._unitOfWork.Create())
                 {
-                    var entity = connection.RepositoriesUniPayCheck.UsuarioRepository.GetByUsername(
+                    var entity = connection.RepositoriesPayCheck.UsuarioRepository.GetByUsername(
                         cpfEmailUsername);
 
                     return this._mapper.Map<IEnumerable<UsuarioResponse>>(
@@ -246,7 +245,7 @@
                     entity.PasswordHash = this._passwordHasher.Hash(
                         updateRequest.Password);
 
-                    entity = connection.RepositoriesUniPayCheck.UsuarioRepository.Update(
+                    entity = connection.RepositoriesPayCheck.UsuarioRepository.Update(
                         (Guid)entity.Guid,
                         entity);
                 }
@@ -258,7 +257,7 @@
                     entity.PasswordHash = this._passwordHasher.Hash(
                         createRequest.Password);    //  
 
-                    entity = connection.RepositoriesUniPayCheck.UsuarioRepository.Create(
+                    entity = connection.RepositoriesPayCheck.UsuarioRepository.Create(
                         entity);
                 }
 
@@ -269,8 +268,7 @@
             }
             catch
             {
-                if (connection.Transaction != null)
-                    connection.Rollback();
+                connection.Rollback();
 
                 throw;
             }

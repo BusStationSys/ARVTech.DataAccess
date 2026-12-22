@@ -2,19 +2,21 @@
 {
     using System;
     using ARVTech.Shared;
-    using Microsoft.Data.SqlClient;
+    using ARVTech.DataAccess.DbFactories;
 
     public class MatriculaEspelhoPontoMarcacaoQuery : BaseQuery
     {
-        // To detect redundant calls.
-        private bool _disposedValue = false;
 
         private string? _columnsMatriculasEspelhosPonto;
 
         private string? _columnsMatriculasEspelhosPontoMarcacoes;
 
-        public MatriculaEspelhoPontoMarcacaoQuery(SqlConnection connection, SqlTransaction? transaction = null) :
-            base(connection, transaction)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="dbSession">Current connection and transaction of the Unit of Work.</param>
+        public MatriculaEspelhoPontoMarcacaoQuery(IDbSession dbSession) :
+            base(dbSession)
         { }
 
         public override string CommandTextGetAll()
@@ -50,23 +52,6 @@
                                 ON {Constants.TableAliasMatriculasEspelhosPonto}.[GUID] = {Constants.TableAliasMatriculasEspelhosPontoMarcacoes}.[GUIDMATRICULA_ESPELHO_PONTO]
                              WHERE UPPER({Constants.TableAliasMatriculasEspelhosPontoMarcacoes}.[GUIDMATRICULA_ESPELHO_PONTO]) = @GuidMatriculaEspelhoPonto
                                AND {Constants.TableAliasMatriculasEspelhosPontoMarcacoes}.[DATA] = @Data ";
-        }
-
-        // Protected implementation of Dispose pattern. https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose
-        protected override void Dispose(bool disposing)
-        {
-            if (!this._disposedValue)
-            {
-                if (disposing)
-                {
-                    //  TODO: dispose managed state (managed objects).
-                }
-
-                this._disposedValue = true;
-            }
-
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
 
         /// <summary>

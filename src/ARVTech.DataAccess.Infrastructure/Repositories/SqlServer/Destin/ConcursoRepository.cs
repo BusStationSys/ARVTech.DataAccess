@@ -1,21 +1,19 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.Destin
 {
-    using ARVTech.DataAccess.CQRS.Commands.Destin;
-    using ARVTech.DataAccess.CQRS.Queries.Destin;
-    using ARVTech.DataAccess.Domain.Common;
-    using ARVTech.DataAccess.Domain.Entities.Destin;
-    using ARVTech.DataAccess.Domain.Enums.Destin;
-    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.Destin;
-    using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
-    using static System.Runtime.InteropServices.JavaScript.JSType;
+    using ARVTech.DataAccess.CQRS.Commands.Destin;
+    using ARVTech.DataAccess.CQRS.Queries.Destin;
+    using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
+    using ARVTech.DataAccess.Domain.Entities.Destin;
+    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.Destin;
+    using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer;
+    using Dapper;
+    using Newtonsoft.Json;
 
     public class ConcursoRepository : BaseRepository, IConcursoRepository
     {
@@ -26,10 +24,9 @@
         /// <summary>
         /// Initializes a new instance of the <see cref="ConcursoRepository"/> class.
         /// </summary>
-        /// <param name="connection"></param>
-        /// <param name="transaction"></param>
-        public ConcursoRepository(SqlConnection connection, SqlTransaction? transaction = null)
-            : base(connection, transaction)
+        /// <param name="dbSession">Current connection of the Unit of Work, read on each command.</param>
+        public ConcursoRepository(IDbSession dbSession) :
+            base(dbSession)
         {
             this.MapAttributeToField(
                 typeof(
@@ -38,7 +35,7 @@
             this._concursoCommand = new ConcursoCommand();
 
             this._concursoQuery = new ConcursoQuery(
-                connection);
+                dbSession);
         }
 
         /// <summary>
@@ -72,10 +69,10 @@
                         null,
                     DbType.String);
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._concursoCommand.CommandTextCreate(),
                     param: param,
-                    transaction: this._transaction);
+                    transaction: this.Transaction);
 
                 return this.Get(
                     entity.Id);
@@ -95,13 +92,13 @@
         {
             try
             {
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._concursoCommand.CommandTextDelete(),
                     param: new
                     {
                         Id = id,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
             }
             catch
@@ -120,7 +117,7 @@
         {
             try
             {
-                var concursoEntity = this._connection.Query<ConcursoEntity, string, ConcursoEntity>(
+                var concursoEntity = this.Connection.Query<ConcursoEntity, string, ConcursoEntity>(
                     sql: this._concursoQuery.CommandTextGetById(),
                     map: (concurso, dezenas) =>
                     {
@@ -135,7 +132,7 @@
                     {
                         Id = id,
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return concursoEntity.FirstOrDefault();
@@ -155,9 +152,9 @@
         {
             try
             {
-                var concursoEntities = this._connection.Query<ConcursoEntity>(
+                var concursoEntities = this.Connection.Query<ConcursoEntity>(
                     sql: this._concursoQuery.CommandTextGetAll(),
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return concursoEntities;
@@ -170,9 +167,9 @@
 
         public async Task<IEnumerable<ConcursoEntity>> GetAllAsync()
         {
-            return await this._connection.QueryAsync<ConcursoEntity>(
+            return await this.Connection.QueryAsync<ConcursoEntity>(
                 sql: this._concursoQuery.CommandTextGetAll(),
-                transaction: this._transaction,
+                transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
         }
 
@@ -188,10 +185,10 @@
 
         public async Task<ConcursoEntity> GetAsync(Guid id)
         {
-            var result = await this._connection.QueryAsync<ConcursoEntity>(
+            var result = await this.Connection.QueryAsync<ConcursoEntity>(
                 sql: this._concursoQuery.CommandTextGetById(),
                 param: new { Id = id },
-                transaction: this._transaction,
+                transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
 
             return result.FirstOrDefault();
@@ -208,7 +205,7 @@
         {
             try
             {
-                var concursoEntity = this._connection.Query<ConcursoEntity, string, ConcursoEntity>(
+                var concursoEntity = this.Connection.Query<ConcursoEntity, string, ConcursoEntity>(
                     sql: this._concursoQuery.CommandTextGetByIdModalidadeAndNumeroAndDataApuracao(),
                     map: (concurso, dezenas) =>
                     {
@@ -225,7 +222,7 @@
                         Numero = numero,
                         DataApuracao = dataApuracao
                     },
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return concursoEntity.FirstOrDefault();
@@ -249,10 +246,10 @@
             {
                 entity.Id = id;
 
-                this._connection.Execute(
+                this.Connection.Execute(
                     sql: this._concursoCommand.CommandTextUpdate(),
                     param: entity,
-                    transaction: this._transaction,
+                    transaction: this.Transaction,
                     commandType: CommandType.StoredProcedure);
 
                 return this.Get(
@@ -262,11 +259,6 @@
             {
                 throw;
             }
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
         }
     }
 }

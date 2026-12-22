@@ -1,6 +1,6 @@
 ﻿namespace ARVTech.DataAccess.CQRS.Queries.Destin
 {
-    using Microsoft.Data.SqlClient;
+    using ARVTech.DataAccess.DbFactories;
 
     public class ConcursoQuery : BaseQuery
     {
@@ -49,19 +49,13 @@
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="connection"></param>
-        public ConcursoQuery(SqlConnection connection) :
-            base(connection)
+        /// <param name="dbSession">Current connection and transaction of the Unit of Work.</param>
+        public ConcursoQuery(IDbSession dbSession) :
+            base(dbSession)
         {
             this._columnsConcursos = base.GetAllColumnsFromTable(
                 "CONCURSO",
                 "C");
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            // Call base class implementation.
-            base.Dispose(disposing);
         }
     }
 }
