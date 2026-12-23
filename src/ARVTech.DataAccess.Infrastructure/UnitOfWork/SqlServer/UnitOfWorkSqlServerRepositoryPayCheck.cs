@@ -5,63 +5,176 @@
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck;
     using ARVTech.DataAccess.Infrastructure.UnitOfWork.Interfaces;
-    using Microsoft.Data.SqlClient;
 
-    public class UnitOfWorkSqlServerRepositoryPayCheck : IUnitOfWorkRepositoryPayCheck
+    /// <summary>
+    /// Repositories for the PayCheck database. Each repository is created on first use
+    /// and reused until the end of the unit of work, including across transactions.
+    /// </summary>
+    public sealed class UnitOfWorkSqlServerRepositoryPayCheck : IUnitOfWorkRepositoryPayCheck
     {
-        private IDbSession _dbSession;
+        private readonly IDbSession _dbSession;
 
-        public IEventoRepository EventoRepository { get; private set; }
+        private IEventoRepository? _eventoRepository;
 
-        public IMatriculaRepository MatriculaRepository { get; private set; }
+        private IMatriculaRepository? _matriculaRepository;
 
-        public IMatriculaDemonstrativoPagamentoRepository MatriculaDemonstrativoPagamentoRepository { get; private set; }
+        private IMatriculaDemonstrativoPagamentoRepository? _matriculaDemonstrativoPagamentoRepository;
 
-        public IMatriculaDemonstrativoPagamentoEventoRepository MatriculaDemonstrativoPagamentoEventoRepository { get; private set; }
+        private IMatriculaDemonstrativoPagamentoEventoRepository? _matriculaDemonstrativoPagamentoEventoRepository;
 
-        public IMatriculaDemonstrativoPagamentoTotalizadorRepository MatriculaDemonstrativoPagamentoTotalizadorRepository { get; private set; }
+        private IMatriculaDemonstrativoPagamentoTotalizadorRepository? _matriculaDemonstrativoPagamentoTotalizadorRepository;
 
-        public IMatriculaEspelhoPontoRepository MatriculaEspelhoPontoRepository { get; private set; }
+        private IMatriculaEspelhoPontoRepository? _matriculaEspelhoPontoRepository;
 
-        public IMatriculaEspelhoPontoMarcacaoRepository MatriculaEspelhoPontoMarcacaoRepository { get; private set; }
+        private IMatriculaEspelhoPontoMarcacaoRepository? _matriculaEspelhoPontoMarcacaoRepository;
 
-        public IMatriculaEspelhoPontoCalculoRepository MatriculaEspelhoPontoCalculoRepository { get; private set; }
+        private IMatriculaEspelhoPontoCalculoRepository? _matriculaEspelhoPontoCalculoRepository;
 
-        public IPessoaRepository PessoaRepository { get; private set; }
+        private IPessoaRepository? _pessoaRepository;
 
-        public IPessoaFisicaRepository PessoaFisicaRepository { get; private set; }
+        private IPessoaFisicaRepository? _pessoaFisicaRepository;
 
-        public IPessoaJuridicaRepository PessoaJuridicaRepository { get; private set; }
+        private IPessoaJuridicaRepository? _pessoaJuridicaRepository;
 
-        public IUsuarioRepository UsuarioRepository { get; private set; }
+        private IUsuarioRepository? _usuarioRepository;
 
         public UnitOfWorkSqlServerRepositoryPayCheck(IDbSession dbSession)
         {
-            this._dbSession = dbSession ?? throw new ArgumentNullException(nameof(dbSession));
+            ArgumentNullException.ThrowIfNull(dbSession);
 
-            this.EventoRepository = new EventoRepository(dbSession);
+            this._dbSession = dbSession;
+        }
 
-            this.MatriculaRepository = new MatriculaRepository(dbSession);
+        public IEventoRepository EventoRepository
+        {
+            get
+            {
+                if (this._eventoRepository == null)
+                    this._eventoRepository = new EventoRepository(this._dbSession);
 
-            this.MatriculaDemonstrativoPagamentoRepository = new MatriculaDemonstrativoPagamentoRepository(dbSession);
+                return this._eventoRepository;
+            }
+        }
 
-            this.MatriculaDemonstrativoPagamentoEventoRepository = new MatriculaDemonstrativoPagamentoEventoRepository(dbSession);
+        public IMatriculaRepository MatriculaRepository
+        {
+            get
+            {
+                if (this._matriculaRepository == null)
+                    this._matriculaRepository = new MatriculaRepository(this._dbSession);
 
-            this.MatriculaDemonstrativoPagamentoTotalizadorRepository = new MatriculaDemonstrativoPagamentoTotalizadorRepository(dbSession);
+                return this._matriculaRepository;
+            }
+        }
 
-            this.MatriculaEspelhoPontoRepository = new MatriculaEspelhoPontoRepository(dbSession);
+        public IMatriculaDemonstrativoPagamentoRepository MatriculaDemonstrativoPagamentoRepository
+        {
+            get
+            {
+                if (this._matriculaDemonstrativoPagamentoRepository == null)
+                    this._matriculaDemonstrativoPagamentoRepository = new MatriculaDemonstrativoPagamentoRepository(this._dbSession);
 
-            this.MatriculaEspelhoPontoMarcacaoRepository = new MatriculaEspelhoPontoMarcacaoRepository(dbSession);
+                return this._matriculaDemonstrativoPagamentoRepository;
+            }
+        }
 
-            this.MatriculaEspelhoPontoCalculoRepository = new MatriculaEspelhoPontoCalculoRepository(dbSession);
+        public IMatriculaDemonstrativoPagamentoEventoRepository MatriculaDemonstrativoPagamentoEventoRepository
+        {
+            get
+            {
+                if (this._matriculaDemonstrativoPagamentoEventoRepository == null)
+                    this._matriculaDemonstrativoPagamentoEventoRepository = new MatriculaDemonstrativoPagamentoEventoRepository(this._dbSession);
 
-            this.PessoaRepository = new PessoaRepository(dbSession);
+                return this._matriculaDemonstrativoPagamentoEventoRepository;
+            }
+        }
 
-            this.PessoaFisicaRepository = new PessoaFisicaRepository(dbSession);
+        public IMatriculaDemonstrativoPagamentoTotalizadorRepository MatriculaDemonstrativoPagamentoTotalizadorRepository
+        {
+            get
+            {
+                if (this._matriculaDemonstrativoPagamentoTotalizadorRepository == null)
+                    this._matriculaDemonstrativoPagamentoTotalizadorRepository = new MatriculaDemonstrativoPagamentoTotalizadorRepository(this._dbSession);
 
-            this.PessoaJuridicaRepository = new PessoaJuridicaRepository(dbSession);
+                return this._matriculaDemonstrativoPagamentoTotalizadorRepository;
+            }
+        }
 
-            this.UsuarioRepository = new UsuarioRepository(dbSession);
+        public IMatriculaEspelhoPontoRepository MatriculaEspelhoPontoRepository
+        {
+            get
+            {
+                if (this._matriculaEspelhoPontoRepository == null)
+                    this._matriculaEspelhoPontoRepository = new MatriculaEspelhoPontoRepository(this._dbSession);
+
+                return this._matriculaEspelhoPontoRepository;
+            }
+        }
+
+        public IMatriculaEspelhoPontoMarcacaoRepository MatriculaEspelhoPontoMarcacaoRepository
+        {
+            get
+            {
+                if (this._matriculaEspelhoPontoMarcacaoRepository == null)
+                    this._matriculaEspelhoPontoMarcacaoRepository = new MatriculaEspelhoPontoMarcacaoRepository(this._dbSession);
+
+                return this._matriculaEspelhoPontoMarcacaoRepository;
+            }
+        }
+
+        public IMatriculaEspelhoPontoCalculoRepository MatriculaEspelhoPontoCalculoRepository
+        {
+            get
+            {
+                if (this._matriculaEspelhoPontoCalculoRepository == null)
+                    this._matriculaEspelhoPontoCalculoRepository = new MatriculaEspelhoPontoCalculoRepository(this._dbSession);
+
+                return this._matriculaEspelhoPontoCalculoRepository;
+            }
+        }
+
+        public IPessoaRepository PessoaRepository
+        {
+            get
+            {
+                if (this._pessoaRepository == null)
+                    this._pessoaRepository = new PessoaRepository(this._dbSession);
+
+                return this._pessoaRepository;
+            }
+        }
+
+        public IPessoaFisicaRepository PessoaFisicaRepository
+        {
+            get
+            {
+                if (this._pessoaFisicaRepository == null)
+                    this._pessoaFisicaRepository = new PessoaFisicaRepository(this._dbSession);
+
+                return this._pessoaFisicaRepository;
+            }
+        }
+
+        public IPessoaJuridicaRepository PessoaJuridicaRepository
+        {
+            get
+            {
+                if (this._pessoaJuridicaRepository == null)
+                    this._pessoaJuridicaRepository = new PessoaJuridicaRepository(this._dbSession);
+
+                return this._pessoaJuridicaRepository;
+            }
+        }
+
+        public IUsuarioRepository UsuarioRepository
+        {
+            get
+            {
+                if (this._usuarioRepository == null)
+                    this._usuarioRepository = new UsuarioRepository(this._dbSession);
+
+                return this._usuarioRepository;
+            }
         }
     }
 }

@@ -1,7 +1,6 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.UnitOfWork.Interfaces
 {
     using System;
-    using System.Data;
 
     public interface IUnitOfWorkAdapter : IDisposable
     {
