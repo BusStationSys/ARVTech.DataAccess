@@ -15,14 +15,32 @@
     /// </remarks>
     public sealed class UnitOfWorkSqlServerAdapter : IUnitOfWorkAdapter, IDbSession
     {
+        private enum BancoDados
+        {
+            Desconhecido,
+
+            Destin,
+
+            PayCheck,
+
+            TabFoot
+        }
+
+        private readonly BancoDados _bancoDados;
+
+        private readonly string _nomeBancoDados;
+
         private readonly string _connectionString;
-        private readonly bool _isDestin;
 
         private SqlConnection? _connection;
+
         private SqlTransaction? _transaction;
 
         private UnitOfWorkSqlServerRepositoryDestin? _repositoriesDestin;
+
         private UnitOfWorkSqlServerRepositoryPayCheck? _repositoriesPayCheck;
+
+        private UnitOfWorkSqlServerRepositoryTabFoot? _repositoriesTabFoot;
 
         private bool _disposed;
 
@@ -39,7 +57,36 @@
                 builder.ApplicationName = applicationName;
 
             this._connectionString = builder.ConnectionString;
-            this._isDestin = builder.InitialCatalog.Contains("DESTIN", StringComparison.OrdinalIgnoreCase);
+
+            this._nomeBancoDados = builder.InitialCatalog;
+            this._bancoDados = this.GetDatabase(this._nomeBancoDados);
+        }
+
+        private BancoDados GetDatabase(string nomeBancoDados)
+        {
+            if (nomeBancoDados.Contains("DESTIN",
+                StringComparison.OrdinalIgnoreCase))
+                return BancoDados.Destin;
+
+            if (nomeBancoDados.Contains("PAYCHECK",
+                StringComparison.OrdinalIgnoreCase))
+                return BancoDados.PayCheck;
+
+            if (nomeBancoDados.Contains("TABFOOT",
+                StringComparison.OrdinalIgnoreCase))
+                return BancoDados.TabFoot;
+
+            return BancoDados.Desconhecido;
+        }
+
+        private void ThrowIfDatabaseDifferent(BancoDados bancoDados)
+        {
+            this.ThrowIfDisposed();
+
+            if (this._bancoDados != bancoDados)
+                throw new InvalidOperationException(
+                    $"Esta operação exige o banco {bancoDados}, mas a conexão aponta para '{this._nomeBancoDados}'. " +
+                    "Verifique ConnectionStrings:SqlServer.");
         }
 
         #region IDbSession (usado pelos repositórios e pelas queries)
@@ -56,10 +103,7 @@
         {
             get
             {
-                this.ThrowIfDisposed();
-
-                if (!this._isDestin)
-                    throw new InvalidOperationException("A conexão configurada não aponta para o banco Destin. Use RepositoriesUniPayCheck.");
+                this.ThrowIfDatabaseDifferent(BancoDados.Destin);
 
                 return this._repositoriesDestin ??= new UnitOfWorkSqlServerRepositoryDestin(this);
             }
@@ -69,12 +113,19 @@
         {
             get
             {
-                this.ThrowIfDisposed();
-
-                if (this._isDestin)
-                    throw new InvalidOperationException("A conexão configurada aponta para o banco Destin. Use RepositoriesDestin.");
+                this.ThrowIfDatabaseDifferent(BancoDados.PayCheck);
 
                 return this._repositoriesPayCheck ??= new UnitOfWorkSqlServerRepositoryPayCheck(this);
+            }
+        }
+
+        public IUnitOfWorkRepositoryTabFoot RepositoriesTabFoot
+        {
+            get
+            {
+                this.ThrowIfDatabaseDifferent(BancoDados.TabFoot);
+
+                return this._repositoriesTabFoot ??= new UnitOfWorkSqlServerRepositoryTabFoot(this);
             }
         }
 
@@ -142,6 +193,7 @@
 
             this._repositoriesDestin = null;
             this._repositoriesPayCheck = null;
+            this._repositoriesTabFoot = null;
 
             this._connection?.Dispose();    //  Close() é chamado internamente.
             this._connection = null;

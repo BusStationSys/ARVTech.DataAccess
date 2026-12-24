@@ -8,6 +8,8 @@
 
         IUnitOfWorkRepositoryPayCheck RepositoriesPayCheck { get; }
 
+        IUnitOfWorkRepositoryTabFoot RepositoriesTabFoot { get; }
+
         bool HasActiveTransaction { get; }
 
         void BeginTransaction();
