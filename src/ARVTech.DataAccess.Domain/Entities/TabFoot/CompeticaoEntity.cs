@@ -1,11 +1,13 @@
 ﻿namespace ARVTech.DataAccess.Domain.Entities.TabFoot
 {
     using System;
+    using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("Competicao")]
     public class CompeticaoEntity
     {
+        [Key]
         public Guid Id { get; set; }
 
         public string Descricao { get; set; }

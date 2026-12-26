@@ -11,7 +11,7 @@ GO
 
 CREATE PROCEDURE [dbo].[UspInserirCompeticao]
 	@Id AS UNIQUEIDENTIFIER = NULL,
-	@Nome AS VARCHAR(75),
+	@Descricao AS VARCHAR(75),
 	@DataInicio AS DATE,
 	@DataTermino AS DATE,
 	@PontoVitoria AS TINYINT,
@@ -42,7 +42,7 @@ INSERT INTO [dbo].[Competicao] ([Id],
 								[DataHoraInclusao],
 								[DataHoraUltimaAlteracao])
 	 VALUES (@Id,
-			 @Nome,
+			 @Descricao,
 			 @DataInicio,
 			 @DataTermino,
 			 @PontoVitoria,
