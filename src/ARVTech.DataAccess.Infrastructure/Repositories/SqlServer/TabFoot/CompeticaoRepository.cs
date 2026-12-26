@@ -1,7 +1,6 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.TabFoot
 {
     using System;
-    using System.Collections.Generic;
     using System.Data;
     using ARVTech.DataAccess.CQRS.Commands.TabFoot;
     using ARVTech.DataAccess.CQRS.Queries.TabFoot;
@@ -67,14 +66,6 @@
                 {
                     Id = id,
                 },
-                transaction: this.Transaction,
-                commandType: CommandType.StoredProcedure);
-        }
-
-        public IEnumerable<CompeticaoEntity> GetAll()
-        {
-            return this.Connection.Query<CompeticaoEntity>(
-                sql: this._competicaoQuery.CommandTextGetAll(),
                 transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
         }

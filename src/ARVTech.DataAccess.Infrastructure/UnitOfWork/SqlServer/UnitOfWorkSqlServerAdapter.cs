@@ -93,7 +93,19 @@
 
         SqlConnection IDbSession.Connection => this.GetOpenConnection();
 
-        SqlTransaction? IDbSession.Transaction => this._transaction;
+        SqlTransaction? IDbSession.Transaction
+        {
+            get
+            {
+                //  Connection fica null quando o SQL Server encerra a transação (deadlock, por exemplo).
+                //  Sem esta checagem, o próximo comando seria gravado fora da transação, sem avisar.
+                if (this._transaction != null &&
+                    this._transaction.Connection == null)
+                    throw new InvalidOperationException("A transação foi encerrada pelo servidor. Refaça a operação.");
+
+                return this._transaction;
+            }
+        }
 
         #endregion
 
