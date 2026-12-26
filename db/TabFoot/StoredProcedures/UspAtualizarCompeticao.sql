@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[UspAtualizarCompeticao]
 	@DataTermino AS DATETIME = NULL,
 	@PontoVitoria AS INT = NULL,
 	@PontoEmpate AS INT = NULL,
-	@DataHoraUltimaAlteracao AS DATETIME = NULL
+	@DataHoraUltimaAlteracao AS DATETIMEOFFSET = NULL
 
 WITH ENCRYPTION
 AS
