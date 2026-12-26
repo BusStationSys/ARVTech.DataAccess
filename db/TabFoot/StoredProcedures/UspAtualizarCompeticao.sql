@@ -11,9 +11,9 @@ CREATE PROCEDURE [dbo].[UspAtualizarCompeticao]
 	@Id AS UNIQUEIDENTIFIER,
 	@Descricao AS VARCHAR(75),
 	@DataInicio AS DATETIME,
-	@DataTermino AS DATETIME = NULL,
-	@PontoVitoria AS INT = NULL,
-	@PontoEmpate AS INT = NULL,
+	@DataTermino AS DATETIME,
+	@PontoVitoria AS INT,
+	@PontoEmpate AS INT,
 	@DataHoraUltimaAlteracao AS DATETIMEOFFSET = NULL
 
 WITH ENCRYPTION
