@@ -18,7 +18,7 @@
         CompeticaoResponse? Update(Guid id, CompeticaoRequest request);
 
         /// <returns><c>false</c> when the record does not exist.</returns>
-        void Delete(Guid id);
+        bool Delete(Guid id);
 
         PagedResult<CompeticaoResponse> GetPaged(CompeticaoFilterRequest competicaoFilterRequest);
     }

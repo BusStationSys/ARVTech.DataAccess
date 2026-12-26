@@ -75,12 +75,15 @@
             {
                 connection.BeginTransaction();
 
-                if (connection.RepositoriesTabFoot.CompeticaoRepository.Get(id) == null)
+                var entity = connection.RepositoriesTabFoot.CompeticaoRepository.Get(id);
+
+                if (entity is null)
                     return null;    //  O Dispose desfaz a transação, que ainda não alterou nada.
 
-                var entity = this._mapper.Map<CompeticaoEntity>(request);
+                entity = this._mapper.Map<CompeticaoEntity>(request);
 
-                entity = connection.RepositoriesTabFoot.CompeticaoRepository.Update(id, entity);
+                entity = connection.RepositoriesTabFoot.CompeticaoRepository.Update(id,
+                    entity);
 
                 connection.CommitTransaction();
 
@@ -98,7 +101,7 @@
             }
         }
 
-        public void Delete(Guid id)
+        public bool Delete(Guid id)
         {
             var connection = this._unitOfWork.Create();
 
@@ -106,14 +109,16 @@
             {
                 connection.BeginTransaction();
 
-                //if (connection.RepositoriesTabFoot.CompeticaoRepository.Get(id) == null)
-                //        return;   //  O Dispose desfaz a transação, que ainda não alterou nada.
+                var entity = connection.RepositoriesTabFoot.CompeticaoRepository.Get(id);
+
+                if (entity is null)
+                    return false;   //  O Dispose desfaz a transação, que ainda não alterou nada.
 
                 connection.RepositoriesTabFoot.CompeticaoRepository.Delete(id);
 
                 connection.CommitTransaction();
 
-                //return true;
+                return true;
             }
             catch
             {
