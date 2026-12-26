@@ -17,16 +17,6 @@
             base(unitOfWork, mapper)
         { }
 
-        public IEnumerable<CompeticaoResponse> GetAll()
-        {
-            using (var connection = this._unitOfWork.Create())
-            {
-                var entities = connection.RepositoriesTabFoot.CompeticaoRepository.GetAll();
-
-                return this._mapper.Map<IEnumerable<CompeticaoResponse>>(entities);
-            }
-        }
-
         public CompeticaoResponse? Get(Guid id)
         {
             using (var connection = this._unitOfWork.Create())

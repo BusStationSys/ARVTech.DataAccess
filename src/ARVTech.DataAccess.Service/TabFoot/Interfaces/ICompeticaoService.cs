@@ -1,4 +1,4 @@
-﻿ namespace ARVTech.DataAccess.Service.TabFoot.Interfaces
+﻿namespace ARVTech.DataAccess.Service.TabFoot.Interfaces
 {
     using ARVTech.DataAccess.Contracts.TabFoot.FiltersRequests;
     using ARVTech.DataAccess.Contracts.TabFoot.Requests;
@@ -7,8 +7,6 @@
 
     public interface ICompeticaoService
     {
-        IEnumerable<CompeticaoResponse> GetAll();
-
         /// <returns>The record, or <c>null</c> when it does not exist.</returns>
         CompeticaoResponse? Get(Guid id);
 
