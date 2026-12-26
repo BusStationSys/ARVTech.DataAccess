@@ -413,16 +413,6 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<MatriculaDemonstrativoPagamentoEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<MatriculaDemonstrativoPagamentoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         /// <summary>
         /// Single mapping for the Payslip. The order of types and splitOn follows the order of the
         /// columns in the procedures: Payslip, Registration, Employee, Employer, Payslip Event, Event,
@@ -529,6 +519,16 @@
                 commandType: CommandType.StoredProcedure);
 
             return matriculasDemonstrativosPagamentoResult.Values;
+        }
+
+        public PagedResult<MatriculaDemonstrativoPagamentoEntity> GetPaged(CustomFiltersQueries<MatriculaDemonstrativoPagamentoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<MatriculaDemonstrativoPagamentoEntity>> GetPagedAsync(CustomFiltersQueries<MatriculaDemonstrativoPagamentoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
         }
     }
 }

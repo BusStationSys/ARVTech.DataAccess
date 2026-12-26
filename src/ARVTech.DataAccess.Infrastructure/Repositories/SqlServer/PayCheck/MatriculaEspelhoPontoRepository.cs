@@ -265,16 +265,6 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<MatriculaEspelhoPontoEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<MatriculaEspelhoPontoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         /// <summary>
         /// Single mapping for the Timesheet. The order of types and splitOn follows the order of the
         /// columns in the procedures: Timesheet, Registration, Employee, Employer, Timesheet Calculation, Calculation, and Punch.
@@ -331,6 +321,16 @@
                 commandType: CommandType.StoredProcedure);
 
             return espelhosPonto.Values;
+        }
+
+        public PagedResult<MatriculaEspelhoPontoEntity> GetPaged(CustomFiltersQueries<MatriculaEspelhoPontoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<MatriculaEspelhoPontoEntity>> GetPagedAsync(CustomFiltersQueries<MatriculaEspelhoPontoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
         }
     }
 }

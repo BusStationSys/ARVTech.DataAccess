@@ -134,17 +134,17 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<PessoaEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<PessoaEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         public Task<PessoaEntity> GetAsync(Guid id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public PagedResult<PessoaEntity> GetPaged(CustomFiltersQueries<PessoaEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<PessoaEntity>> GetPagedAsync(CustomFiltersQueries<PessoaEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }

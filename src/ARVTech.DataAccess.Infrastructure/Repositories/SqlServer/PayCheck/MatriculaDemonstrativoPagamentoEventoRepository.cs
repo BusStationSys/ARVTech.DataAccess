@@ -228,30 +228,6 @@
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="pageNumber"></param>
-        /// <param name="pageSize"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public PagedResult<MatriculaDemonstrativoPagamentoEventoEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="pageNumber"></param>
-        /// <param name="pageSize"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public Task<PagedResult<MatriculaDemonstrativoPagamentoEventoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
@@ -356,6 +332,16 @@
             {
                 throw;
             }
+        }
+
+        public PagedResult<MatriculaDemonstrativoPagamentoEventoEntity> GetPaged(CustomFiltersQueries<MatriculaDemonstrativoPagamentoEventoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<MatriculaDemonstrativoPagamentoEventoEntity>> GetPagedAsync(CustomFiltersQueries<MatriculaDemonstrativoPagamentoEventoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>

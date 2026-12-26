@@ -14,8 +14,8 @@
 
         Task<T> GetAsync(Y id);
 
-        PagedResult<T> GetAllPaged(int pageNumber, int pageSize);
+        PagedResult<T> GetPaged(CustomFiltersQueries<T> customFiltersQueries);
 
-        Task<PagedResult<T>> GetAllPagedAsync(int pageNumber, int pageSize);
+        Task<PagedResult<T>> GetPagedAsync(CustomFiltersQueries<T> customFiltersQueries);
     }
 }

@@ -1,16 +1,15 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using ARVTech.DataAccess.DbFactories;
-    using ARVTech.DataAccess.Domain.Common;
-    using ARVTech.DataAccess.Domain.Entities.PayCheck;
-    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
     using System;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
+    using ARVTech.DataAccess.Domain.Entities.PayCheck;
+    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
+    using Dapper;
 
     public class PessoaJuridicaRepository : BaseRepository, IPessoaJuridicaRepository
     {
@@ -573,17 +572,17 @@
             }
         }
 
-        public PagedResult<PessoaJuridicaEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<PessoaJuridicaEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         public Task<(DateTime dataInicio, DateTime dataFim, int quantidadeRegistrosAtualizados, int quantidadeRegistrosInalterados, int quantidadeRegistrosInseridos)> ImportFileEmpregadoresAsync(string content)
+        {
+            throw new NotImplementedException();
+        }
+
+        public PagedResult<PessoaJuridicaEntity> GetPaged(CustomFiltersQueries<PessoaJuridicaEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<PessoaJuridicaEntity>> GetPagedAsync(CustomFiltersQueries<PessoaJuridicaEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }

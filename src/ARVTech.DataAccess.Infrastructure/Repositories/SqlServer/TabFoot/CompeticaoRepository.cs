@@ -6,6 +6,7 @@
     using ARVTech.DataAccess.CQRS.Commands.TabFoot;
     using ARVTech.DataAccess.CQRS.Queries.TabFoot;
     using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.TabFoot;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.TabFoot;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer;
@@ -76,6 +77,11 @@
                 sql: this._competicaoQuery.CommandTextGetAll(),
                 transaction: this.Transaction,
                 commandType: CommandType.StoredProcedure);
+        }
+
+        public PagedResult<CompeticaoEntity> GetPaged(CustomFiltersQueries<CompeticaoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
         }
 
         public CompeticaoEntity Update(Guid id, CompeticaoEntity entity)

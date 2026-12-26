@@ -1,9 +1,10 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.TabFoot
 {
-    using System;
-    using System.Collections.Generic;
+    using ARVTech.DataAccess.Domain.Common;
     using ARVTech.DataAccess.Domain.Entities.TabFoot;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.Actions;
+    using System;
+    using System.Collections.Generic;
 
     public interface ICompeticaoRepository : ICreateRepository<CompeticaoEntity>, IUpdateRepository<CompeticaoEntity, Guid, CompeticaoEntity>, IDeleteRepository<Guid>
     {
@@ -11,5 +12,7 @@
         CompeticaoEntity? Get(Guid id);
 
         IEnumerable<CompeticaoEntity> GetAll();
+
+        PagedResult<CompeticaoEntity> GetPaged(CustomFiltersQueries<CompeticaoEntity> customFiltersQueries);
     }
 }

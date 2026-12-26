@@ -1,16 +1,15 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.PayCheck
 {
-    using ARVTech.DataAccess.DbFactories;
-    using ARVTech.DataAccess.Domain.Common;
-    using ARVTech.DataAccess.Domain.Entities.PayCheck;
-    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Linq.Expressions;
     using System.Threading.Tasks;
+    using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
+    using ARVTech.DataAccess.Domain.Entities.PayCheck;
+    using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.PayCheck;
+    using Dapper;
 
     public class PessoaFisicaRepository : BaseRepository, IPessoaFisicaRepository
     {
@@ -405,12 +404,12 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<PessoaFisicaEntity> GetAllPaged(int pageNumber, int pageSize)
+        public PagedResult<PessoaFisicaEntity> GetPaged(CustomFiltersQueries<PessoaFisicaEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }
 
-        public Task<PagedResult<PessoaFisicaEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
+        public Task<PagedResult<PessoaFisicaEntity>> GetPagedAsync(CustomFiltersQueries<PessoaFisicaEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }

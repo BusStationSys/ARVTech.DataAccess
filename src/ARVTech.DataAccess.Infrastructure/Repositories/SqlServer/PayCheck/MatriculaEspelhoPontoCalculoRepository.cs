@@ -219,16 +219,6 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<MatriculaEspelhoPontoCalculoEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<MatriculaEspelhoPontoCalculoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         public Task<MatriculaEspelhoPontoCalculoEntity> GetAsync(Guid id)
         {
             throw new NotImplementedException();
@@ -291,6 +281,16 @@
             {
                 throw;
             }
+        }
+
+        public PagedResult<MatriculaEspelhoPontoCalculoEntity> GetPaged(CustomFiltersQueries<MatriculaEspelhoPontoCalculoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<MatriculaEspelhoPontoCalculoEntity>> GetPagedAsync(CustomFiltersQueries<MatriculaEspelhoPontoCalculoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>

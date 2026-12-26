@@ -134,32 +134,17 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<TotalizadorEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<TotalizadorEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         public Task<TotalizadorEntity> GetAsync(int id)
         {
             throw new NotImplementedException();
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="filter"></param>
-        /// <param name="orderBy"></param>
-        /// <param name="top"></param>
-        /// <param name="skip"></param>
-        /// <param name="includeProperties"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public IEnumerable<TotalizadorEntity> GetMany(Expression<Func<TotalizadorEntity, bool>> filter = null, Func<IQueryable<TotalizadorEntity>, IOrderedQueryable<TotalizadorEntity>> orderBy = null, int? top = null, int? skip = null, params string[] includeProperties)
+        public PagedResult<TotalizadorEntity> GetPaged(CustomFiltersQueries<TotalizadorEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<TotalizadorEntity>> GetPagedAsync(CustomFiltersQueries<TotalizadorEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }

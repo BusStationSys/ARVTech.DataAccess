@@ -173,16 +173,6 @@
                 commandType: CommandType.StoredProcedure);
         }
 
-        public PagedResult<ConcursoEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<ConcursoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task<ConcursoEntity> GetAsync(Guid id)
         {
             var result = await this.Connection.QueryAsync<ConcursoEntity>(
@@ -231,6 +221,16 @@
             {
                 throw;
             }
+        }
+
+        public PagedResult<ConcursoEntity> GetPaged(CustomFiltersQueries<ConcursoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<ConcursoEntity>> GetPagedAsync(CustomFiltersQueries<ConcursoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>

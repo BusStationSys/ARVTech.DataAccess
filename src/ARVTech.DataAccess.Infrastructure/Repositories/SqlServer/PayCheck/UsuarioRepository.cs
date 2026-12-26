@@ -377,12 +377,12 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<UsuarioEntity> GetAllPaged(int pageNumber, int pageSize)
+        public PagedResult<UsuarioEntity> GetPaged(CustomFiltersQueries<UsuarioEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }
 
-        public Task<PagedResult<UsuarioEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
+        public Task<PagedResult<UsuarioEntity>> GetPagedAsync(CustomFiltersQueries<UsuarioEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }

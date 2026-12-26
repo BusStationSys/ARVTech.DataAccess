@@ -139,16 +139,6 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<EventoEntity> GetAllPaged(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagedResult<EventoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
-        {
-            throw new NotImplementedException();
-        }
-
         public Task<EventoEntity> GetAsync(int id)
         {
             throw new NotImplementedException();
@@ -172,6 +162,16 @@
             {
                 throw;
             }
+        }
+
+        public PagedResult<EventoEntity> GetPaged(CustomFiltersQueries<EventoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagedResult<EventoEntity>> GetPagedAsync(CustomFiltersQueries<EventoEntity> customFiltersQueries)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>

@@ -223,12 +223,12 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<MatriculaEspelhoPontoMarcacaoEntity> GetAllPaged(int pageNumber, int pageSize)
+        public PagedResult<MatriculaEspelhoPontoMarcacaoEntity> GetPaged(CustomFiltersQueries<MatriculaEspelhoPontoMarcacaoEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }
 
-        public Task<PagedResult<MatriculaEspelhoPontoMarcacaoEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
+        public Task<PagedResult<MatriculaEspelhoPontoMarcacaoEntity>> GetPagedAsync(CustomFiltersQueries<MatriculaEspelhoPontoMarcacaoEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }

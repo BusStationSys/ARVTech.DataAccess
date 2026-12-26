@@ -400,12 +400,12 @@
             throw new NotImplementedException();
         }
 
-        public PagedResult<MatriculaEntity> GetAllPaged(int pageNumber, int pageSize)
+        public PagedResult<MatriculaEntity> GetPaged(CustomFiltersQueries<MatriculaEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }
 
-        public Task<PagedResult<MatriculaEntity>> GetAllPagedAsync(int pageNumber, int pageSize)
+        public Task<PagedResult<MatriculaEntity>> GetPagedAsync(CustomFiltersQueries<MatriculaEntity> customFiltersQueries)
         {
             throw new NotImplementedException();
         }
