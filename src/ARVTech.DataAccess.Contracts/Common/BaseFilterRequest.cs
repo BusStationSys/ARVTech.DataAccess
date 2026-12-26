@@ -1,8 +1,8 @@
-﻿namespace ARVTech.DataAccess.Contracts.TabFoot.FiltersQueries
+﻿namespace ARVTech.DataAccess.Contracts.Common
 {
     using System.ComponentModel.DataAnnotations;
 
-    public class BaseFilterRequest
+    public abstract class BaseFilterRequest
     {
         public bool Descending { get; set; }
 

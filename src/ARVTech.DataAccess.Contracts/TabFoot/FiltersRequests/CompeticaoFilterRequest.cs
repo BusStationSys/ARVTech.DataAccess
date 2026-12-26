@@ -1,7 +1,8 @@
-﻿namespace ARVTech.DataAccess.Contracts.TabFoot.FiltersQueries
+﻿namespace ARVTech.DataAccess.Contracts.TabFoot.FiltersRequests
 {
     using System;
     using System.ComponentModel.DataAnnotations;
+    using ARVTech.DataAccess.Contracts.Common;
     using ARVTech.DataAccess.Contracts.TabFoot.Orders;
 
     public class CompeticaoFilterRequest : BaseFilterRequest

@@ -1,6 +1,6 @@
 ﻿namespace ARVTech.DataAccess.Service.TabFoot
 {
-    using ARVTech.DataAccess.Contracts.TabFoot.FiltersQueries;
+    using ARVTech.DataAccess.Contracts.TabFoot.FiltersRequests;
     using ARVTech.DataAccess.Contracts.TabFoot.Orders;
     using ARVTech.DataAccess.Contracts.TabFoot.Requests;
     using ARVTech.DataAccess.Contracts.TabFoot.Responses;
@@ -175,17 +175,17 @@
             {
                 case CompeticaoOrder.DataInicio:
                     customFilterQuery.OrderBy(c => c.DataInicio,
-                        customFilterQuery.Descending);
+                        competicaoFilterRequest.Descending);
 
                     break;
                 case CompeticaoOrder.DataTermino:
                     customFilterQuery.OrderBy(c => c.DataTermino,
-                        customFilterQuery.Descending);
+                        competicaoFilterRequest.Descending);
 
                     break;
                 case CompeticaoOrder.Descricao:
                     customFilterQuery.OrderBy(c => c.Descricao,
-                        customFilterQuery.Descending);
+                        competicaoFilterRequest.Descending);
 
                     break;
                 default:

@@ -273,6 +273,8 @@
 
             var conditions = new List<string>();
 
+            var param = new DynamicParameters();
+
             foreach (var (column, filterQueryOperator, value) in customFiltersQueries.Filters)
             {
                 var columnWhere = ARVTechMap<T>.Columns[column];
@@ -322,15 +324,19 @@
                 }
 
                 conditions.Add(condition);
+
+                param.Add(parameter,
+                    value);
             }
 
             //  WHERE clause.
             var where = "WHERE 1 = 1";
 
-            if (conditions.Count() > 0)
+            if (conditions.Count > 0)
                 where = string.Concat(where,
                     " AND ",
-                    conditions);
+                    string.Join(" AND ",
+                        conditions));
 
             //  ORDER BY clause. A chave desempata: sem ela, um registro poderia se repetir ou sumir entre as páginas.
             var columnOrderBy = customFiltersQueries.Order is null ?
@@ -345,8 +351,6 @@
 
             if (columnOrderBy != ARVTechMap<T>.KeyName)
                 orderBy += $", {ARVTechMap<T>.KeyName}";
-
-            var param = new DynamicParameters();
 
             param.Add("@Offset",
                 (customFiltersQueries.PageNumber - 1) * customFiltersQueries.PageSize);

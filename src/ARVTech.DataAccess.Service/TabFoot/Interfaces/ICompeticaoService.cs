@@ -1,6 +1,6 @@
 ﻿ namespace ARVTech.DataAccess.Service.TabFoot.Interfaces
 {
-    using ARVTech.DataAccess.Contracts.TabFoot.FiltersQueries;
+    using ARVTech.DataAccess.Contracts.TabFoot.FiltersRequests;
     using ARVTech.DataAccess.Contracts.TabFoot.Requests;
     using ARVTech.DataAccess.Contracts.TabFoot.Responses;
     using ARVTech.DataAccess.Domain.Common;
