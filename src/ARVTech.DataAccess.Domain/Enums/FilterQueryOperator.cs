@@ -6,7 +6,11 @@
 
         NotEqual,
 
+        GreaterThan,
+
         GreaterThanOrEqual,
+
+        LessThan,
 
         LessThanOrEqual,
 

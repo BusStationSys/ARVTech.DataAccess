@@ -81,7 +81,7 @@
 
         public PagedResult<CompeticaoEntity> GetPaged(CustomFiltersQueries<CompeticaoEntity> customFiltersQueries)
         {
-            throw new NotImplementedException();
+            return this.QueryPaged(customFiltersQueries);
         }
 
         public CompeticaoEntity Update(Guid id, CompeticaoEntity entity)

@@ -1,7 +1,9 @@
 ﻿ namespace ARVTech.DataAccess.Service.TabFoot.Interfaces
 {
+    using ARVTech.DataAccess.Contracts.TabFoot.FiltersQueries;
     using ARVTech.DataAccess.Contracts.TabFoot.Requests;
     using ARVTech.DataAccess.Contracts.TabFoot.Responses;
+    using ARVTech.DataAccess.Domain.Common;
 
     public interface ICompeticaoService
     {
@@ -17,5 +19,7 @@
 
         /// <returns><c>false</c> when the record does not exist.</returns>
         void Delete(Guid id);
+
+        PagedResult<CompeticaoResponse> GetPaged(CompeticaoFilterRequest competicaoFilterRequest);
     }
 }

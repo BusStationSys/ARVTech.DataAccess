@@ -9,7 +9,10 @@
     using System.Reflection;
     using System.Text;
     using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Domain.Common;
+    using ARVTech.DataAccess.Domain.Enums;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.Handlers;
+    using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.Maps;
     using Dapper;
     using Microsoft.Data.SqlClient;
 
@@ -18,6 +21,8 @@
         private static readonly HashSet<Type> _mappedTypes = [];
 
         protected const int IMPORT_COMMANDTIMEOUT = 600;
+
+        private const int MAX_PAGESIZE = 200;
 
         protected readonly string ParameterSymbol = "@";
 
@@ -247,6 +252,136 @@
 
             var descriptionAttribute = Attribute.GetCustomAttribute(memberInfo, typeof(DescriptionAttribute), false) as DescriptionAttribute;
             return descriptionAttribute?.Description;
+        }
+
+        /// <summary>
+        /// Reads one page of the entity's table. Single-table queries only; use a stored procedure for joins.
+        /// </summary>
+        /// <typeparam name="T">Entity with [Table] and [Key].</typeparam>
+        /// <param name="customFiltersQueries">Filters, order and page.</param>
+        protected PagedResult<T> QueryPaged<T>(CustomFiltersQueries<T> customFiltersQueries)
+        {
+            ArgumentNullException.ThrowIfNull(customFiltersQueries);
+
+            if (customFiltersQueries.PageNumber < 1)
+                throw new ArgumentException("A página deve ser maior que zero.", nameof(customFiltersQueries));
+
+            if (customFiltersQueries.PageSize < 1 || customFiltersQueries.PageSize > MAX_PAGESIZE)
+                throw new ArgumentException($"O tamanho da página deve ficar entre 1 e {MAX_PAGESIZE}.", nameof(customFiltersQueries));
+
+            this.MapAttributeToField(typeof(T));
+
+            var conditions = new List<string>();
+
+            foreach (var (column, filterQueryOperator, value) in customFiltersQueries.Filters)
+            {
+                var columnWhere = ARVTechMap<T>.Columns[column];
+
+                var parameter = $"@p{conditions.Count}";
+
+                string condition = string.Empty;
+
+                switch (filterQueryOperator)
+                {
+                    case FilterQueryOperator.Equal:
+                        condition = $"{columnWhere} = {parameter}";
+                        break;
+
+                    case FilterQueryOperator.NotEqual:
+                        condition = $"{columnWhere} <> {parameter}";
+
+                        break;
+
+                    case FilterQueryOperator.GreaterThan:
+                        condition = $"{columnWhere} > {parameter}";
+
+                        break;
+
+                    case FilterQueryOperator.GreaterThanOrEqual:
+                        condition = $"{columnWhere} >= {parameter}";
+
+                        break;
+
+                    case FilterQueryOperator.LessThan:
+                        condition = $"{columnWhere} < {parameter}";
+
+                        break;
+
+                    case FilterQueryOperator.LessThanOrEqual:
+                        condition = $"{columnWhere} <= {parameter}";
+
+                        break;
+
+                    case FilterQueryOperator.Contains:
+                        condition = $"CHARINDEX({parameter}, {columnWhere} COLLATE Latin1_General_CI_AI) > 0";
+
+                        break;
+
+                    default:
+                        throw new ArgumentException($"Operador inválido: {filterQueryOperator}.", nameof(customFiltersQueries));
+                }
+
+                conditions.Add(condition);
+            }
+
+            //  WHERE clause.
+            var where = "WHERE 1 = 1";
+
+            if (conditions.Count() > 0)
+                where = string.Concat(where,
+                    " AND ",
+                    conditions);
+
+            //  ORDER BY clause. A chave desempata: sem ela, um registro poderia se repetir ou sumir entre as páginas.
+            var columnOrderBy = customFiltersQueries.Order is null ?
+                ARVTechMap<T>.KeyName :
+                ARVTechMap<T>.Columns[customFiltersQueries.Order];
+
+            var direction = customFiltersQueries.Descending ?
+                "DESC" :
+                "ASC";
+
+            var orderBy = $"ORDER BY {columnOrderBy} {direction}";
+
+            if (columnOrderBy != ARVTechMap<T>.KeyName)
+                orderBy += $", {ARVTechMap<T>.KeyName}";
+
+            var param = new DynamicParameters();
+
+            param.Add("@Offset",
+                (customFiltersQueries.PageNumber - 1) * customFiltersQueries.PageSize);
+
+            param.Add("@PageSize",
+                customFiltersQueries.PageSize);
+
+            //  Tabela e colunas vêm dos atributos da entidade; os valores vão sempre como parâmetro.
+            var sql = $@"SELECT COUNT(*)
+                           FROM {ARVTechMap<T>.TableName}
+                         {where};
+
+                         SELECT {string.Join(", ", ARVTechMap<T>.Columns.Values)}
+                           FROM {ARVTechMap<T>.TableName}
+                        {where}
+                        {orderBy}
+                         OFFSET @Offset ROWS
+                          FETCH NEXT @PageSize ROWS ONLY";
+
+            using (var grid = this.Connection.QueryMultiple(
+                sql,
+                param,
+                transaction: this.Transaction,
+                commandType: CommandType.Text))
+            {
+                var totalRecords = grid.ReadSingle<int>();
+
+                return new PagedResult<T>
+                {
+                    Data = grid.Read<T>().AsList(),
+                    PageNumber = customFiltersQueries.PageNumber,
+                    PageSize = customFiltersQueries.PageSize,
+                    TotalRecords = totalRecords,
+                };
+            }
         }
     }
 }
