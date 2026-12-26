@@ -25,9 +25,16 @@
         {
             if (this.DataTermino < this.DataInicio)
                 yield return new ValidationResult(
-                    "A data de término não pode ser anterior à data de início.",
+                    "A Data de Término não pode ser anterior à Data de Início.",
                     [
                         nameof(this.DataTermino)
+                    ]);
+
+            if (this.PontoEmpate >= this.PontoVitoria)
+                yield return new ValidationResult(
+                    "O Ponto por Vitória deve ser MAIOR que o Ponto por Empate.",
+                    [
+                        nameof(this.PontoVitoria)
                     ]);
         }
     }
