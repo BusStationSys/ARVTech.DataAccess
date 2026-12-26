@@ -1,8 +1,5 @@
 ﻿namespace ARVTech.DataAccess.Infrastructure.Repositories.SqlServer
 {
-    using ARVTech.DataAccess.DbFactories;
-    using Dapper;
-    using Microsoft.Data.SqlClient;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel;
@@ -11,52 +8,16 @@
     using System.Linq;
     using System.Reflection;
     using System.Text;
-    using System.Transactions;
+    using ARVTech.DataAccess.DbFactories;
+    using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.Handlers;
+    using Dapper;
+    using Microsoft.Data.SqlClient;
 
     public abstract class BaseRepository
     {
-        protected readonly string TableAliasCalculos = "C";
-        protected readonly string TableNameCalculos = "CALCULOS";
+        private static readonly HashSet<Type> _mappedTypes = [];
 
-        protected readonly string TableAliasEventos = "E";
-        protected readonly string TableNameEventos = "EVENTOS";
-
-        protected readonly string TableAliasMatriculas = "M";
-        protected readonly string TableNameMatriculas = "MATRICULAS";
-
-        protected readonly string TableAliasMatriculasDemonstrativosPagamento = "MDP";
-        protected readonly string TableNameMatriculasDemonstrativosPagamento = "MATRICULAS_DEMONSTRATIVOS_PAGAMENTO";
-
-        protected readonly string TableAliasMatriculasDemonstrativosPagamentoEventos = "MDPE";
-        protected readonly string TableNameMatriculasDemonstrativosPagamentoEventos = "MATRICULAS_DEMONSTRATIVOS_PAGAMENTO_EVENTOS";
-
-        protected readonly string TableAliasMatriculasDemonstrativosPagamentoTotalizadores = "MDPT";
-        protected readonly string TableNameMatriculasDemonstrativosPagamentoTotalizadores = "MATRICULAS_DEMONSTRATIVOS_PAGAMENTO_TOTALIZADORES";
-
-        protected readonly string TableAliasMatriculasEspelhosPonto = "MEP";
-        protected readonly string TableNameMatriculasEspelhosPonto = "MATRICULAS_ESPELHOS_PONTO";
-
-        protected readonly string TableAliasMatriculasEspelhosPontoCalculos = "MEPC";
-        protected readonly string TableNameMatriculasEspelhosPontoCalculos = "MATRICULAS_ESPELHOS_PONTO_CALCULOS";
-
-        protected readonly string TableAliasMatriculasEspelhosPontoMarcacoes = "MEPM";
-        protected readonly string TableNameMatriculasEspelhosPontoMarcacoes = "MATRICULAS_ESPELHOS_PONTO_MARCACOES";
-
-        protected readonly string TableAliasPessoas = "P";
-        protected readonly string TableNamePessoas = "PESSOAS";
-
-        protected readonly string TableAliasPessoasFisicas = "PF";
-        protected readonly string TableNamePessoasFisicas = "PESSOAS_FISICAS";
-
-        protected readonly string TableAliasPessoasJuridicas = "PJ";
-        protected readonly string TableNamePessoasJuridicas = "PESSOAS_JURIDICAS";
-
-        protected readonly string TableAliasTotalizadores = "T";
-        protected readonly string TableNameTotalizadores = "TOTALIZADORES";
-
-        private static readonly HashSet<Type> _mappedTypes = new();
-
-        protected const int ImportCommandTimeout = 600;
+        protected const int IMPORT_COMMANDTIMEOUT = 600;
 
         protected readonly string ParameterSymbol = "@";
 
@@ -83,16 +44,21 @@
         }
 
         /// <summary>
+        /// Registers the Dapper type handlers. Executes only once, before the first repository is created.
+        /// </summary>
+        static BaseRepository()
+        {
+            SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
+        }
+
+        /// <summary>
         /// Retrieves a <see cref="DataTable"/> from the specified <see cref="IDbCommand"/>.
         /// </summary>
         /// <param name="command">The command to execute.</param>
         /// <returns>A <see cref="DataTable"/> containing the results of the command.</returns>
         protected DataTable GetDataTableFromDataAdapter(IDbCommand command)
         {
-            if (command is null)
-                throw new ArgumentNullException(
-                    nameof(
-                        command));
+            ArgumentNullException.ThrowIfNull(command);
 
             using (var sqlCommand = this.CreateCommand(
                 command.CommandText))
@@ -133,10 +99,9 @@
             };
 
             if (parameters != null &&
-                parameters.Any())
+                parameters.Length > 0)
                 foreach (var parameter in parameters)
-                    command.Parameters.AddWithValue(
-                        parameter.ParameterName,
+                    command.Parameters.AddWithValue(parameter.ParameterName,
                         parameter.Value);
 
             return command;

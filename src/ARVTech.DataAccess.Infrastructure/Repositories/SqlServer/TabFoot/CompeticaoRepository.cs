@@ -9,7 +9,6 @@
     using ARVTech.DataAccess.Domain.Entities.TabFoot;
     using ARVTech.DataAccess.Infrastructure.Repositories.Interfaces.SqlServer.TabFoot;
     using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer;
-    using ARVTech.DataAccess.Infrastructure.Repositories.SqlServer.Handlers;
     using Dapper;
 
     public class CompeticaoRepository : BaseRepository, ICompeticaoRepository
@@ -17,11 +16,6 @@
         private readonly CompeticaoCommand _competicaoCommand;
 
         private readonly CompeticaoQuery _competicaoQuery;
-
-        static CompeticaoRepository()
-        {
-            SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
-        }
 
         /// <summary>
         /// 

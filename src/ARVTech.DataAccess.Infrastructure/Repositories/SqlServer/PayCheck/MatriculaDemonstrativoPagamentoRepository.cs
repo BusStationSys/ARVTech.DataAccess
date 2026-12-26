@@ -345,7 +345,7 @@
                     sql,
                     parameters,
                     commandType: CommandType.StoredProcedure,
-                    commandTimeout: ImportCommandTimeout,
+                    commandTimeout: IMPORT_COMMANDTIMEOUT,
                     transaction: this.Transaction);
             }
             catch

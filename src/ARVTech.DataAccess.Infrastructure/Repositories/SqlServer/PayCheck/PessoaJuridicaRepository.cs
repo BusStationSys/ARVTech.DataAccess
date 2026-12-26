@@ -508,7 +508,7 @@
                         Conteudo = content,
                     },
                     transaction: this.Transaction,
-                    commandTimeout: ImportCommandTimeout,
+                    commandTimeout: IMPORT_COMMANDTIMEOUT,
                     commandType: CommandType.StoredProcedure);
             }
             catch
