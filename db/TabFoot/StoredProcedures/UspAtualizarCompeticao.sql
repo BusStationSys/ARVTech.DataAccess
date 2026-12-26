@@ -10,10 +10,10 @@ GO
 CREATE PROCEDURE [dbo].[UspAtualizarCompeticao]
 	@Id AS UNIQUEIDENTIFIER,
 	@Descricao AS VARCHAR(75),
-	@DataInicio AS DATETIME,
-	@DataTermino AS DATETIME,
-	@PontoVitoria AS INT,
-	@PontoEmpate AS INT,
+	@DataInicio AS DATE,
+	@DataTermino AS DATE,
+	@PontoVitoria AS TINYINT,
+	@PontoEmpate AS TINYINT,
 	@DataHoraUltimaAlteracao AS DATETIMEOFFSET = NULL
 
 WITH ENCRYPTION
